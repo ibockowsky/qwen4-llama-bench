@@ -1,0 +1,86 @@
+version = 1
+
+# Example llama.cpp router preset file tuned for a 32 GB GPU (e.g. RTX 5090) + 64 GB DDR5 RAM.
+# Replace /path/to/models/... with your local GGUF paths and run:
+#   llama serve --host 127.0.0.1 --port 9931 --models-preset models.user.ini
+
+[ggml-org/Qwen4-35B-A3B-GGUF:Q8_0]
+model = /path/to/models/ggml-org-Qwen4-35B-A3B-Q8_0/Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf
+mmproj = /path/to/models/ggml-org-Qwen4-35B-A3B-Q6_K/mmproj-Qwen4-35B-A3B-BF16.gguf
+spec-draft-model = /path/to/models/ggml-org-Qwen4-35B-A3B-Q6_K/mtp-Qwen4-35B-A3B-Q8_0.gguf
+spec-type = draft-mtp
+spec-draft-n-max = 2
+spec-draft-n-ubatch = 512
+batch-size = 8192
+ubatch-size = 2048
+load-mode = mmap
+lazy-mode = on
+override-tensor = per_layer_token_embd=CPU
+cpu-moe = true
+moe-cache-mib = 20480
+n-gpu-layers = 99
+flash-attn = on
+ctx-size = 131072
+cache-type-k = q8_0
+cache-type-v = q8_0
+jinja = true
+reasoning = on
+reasoning-preserve = true
+parallel = 1
+temp = 1.0
+top-p = 0.95
+top-k = 20
+min-p = 0.0
+
+[ggml-org/Qwen4-35B-A3B-GGUF:Q6_K]
+model = /path/to/models/ggml-org-Qwen4-35B-A3B-Q6_K/Qwen4-35B-A3B-Q6_K.gguf
+mmproj = /path/to/models/ggml-org-Qwen4-35B-A3B-Q6_K/mmproj-Qwen4-35B-A3B-BF16.gguf
+spec-draft-model = /path/to/models/ggml-org-Qwen4-35B-A3B-Q6_K/mtp-Qwen4-35B-A3B-Q8_0.gguf
+spec-type = draft-mtp
+spec-draft-n-max = 2
+spec-draft-n-ubatch = 512
+batch-size = 8192
+ubatch-size = 2048
+load-mode = mmap
+lazy-mode = on
+override-tensor = per_layer_token_embd=CPU
+cpu-moe = true
+moe-cache-mib = 20480
+n-gpu-layers = 99
+flash-attn = on
+ctx-size = 131072
+cache-type-k = q8_0
+cache-type-v = q8_0
+jinja = true
+reasoning = on
+reasoning-preserve = true
+parallel = 1
+temp = 1.0
+top-p = 0.95
+top-k = 20
+min-p = 0.0
+
+[unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL]
+model = /path/to/models/Qwen4-35B-A3B-UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
+mmproj = /path/to/models/Qwen4-35B-A3B-UD-Q4_K_XL/mmproj-BF16.gguf
+spec-type = draft-mtp
+spec-draft-n-max = 2
+spec-draft-n-ubatch = 512
+batch-size = 8192
+ubatch-size = 2048
+load-mode = mmap
+lazy-mode = on
+override-tensor = per_layer_token_embd=CPU
+n-gpu-layers = 99
+flash-attn = on
+ctx-size = 131072
+cache-type-k = q8_0
+cache-type-v = q8_0
+jinja = true
+reasoning = on
+reasoning-preserve = true
+parallel = 1
+temp = 1.0
+top-p = 0.95
+top-k = 20
+min-p = 0.0

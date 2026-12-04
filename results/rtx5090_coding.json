@@ -1,0 +1,132 @@
+{
+  "ggml-org/Qwen4-35B-A3B-GGUF:Q6_K": {
+    "tasks": {
+      "intervals": {
+        "passed": 10,
+        "total": 10,
+        "failures": [],
+        "finish_reason": "stop",
+        "decode_n": 4524,
+        "decode_tps": 158.1,
+        "wall_s": 33.5,
+        "reasoning_chars": 11449,
+        "code_lines": 126
+      },
+      "expr_eval": {
+        "passed": 0,
+        "total": 14,
+        "failures": [
+          "compile/load error: KeyError: 'evaluate'"
+        ],
+        "finish_reason": "length",
+        "decode_n": 16384,
+        "decode_tps": 167.8,
+        "wall_s": 103.2,
+        "reasoning_chars": 56640,
+        "code_lines": 0
+      },
+      "async_pool": {
+        "passed": 8,
+        "total": 8,
+        "failures": [],
+        "finish_reason": "stop",
+        "decode_n": 2703,
+        "decode_tps": 176.2,
+        "wall_s": 16.0,
+        "reasoning_chars": 7059,
+        "code_lines": 127
+      }
+    },
+    "total_passed": 18,
+    "total_tests": 32
+  },
+  "ggml-org/Qwen4-35B-A3B-GGUF:Q8_0": {
+    "tasks": {
+      "intervals": {
+        "passed": 10,
+        "total": 10,
+        "failures": [],
+        "finish_reason": "stop",
+        "decode_n": 4716,
+        "decode_tps": 119.7,
+        "wall_s": 46.0,
+        "reasoning_chars": 12184,
+        "code_lines": 133
+      },
+      "expr_eval": {
+        "passed": 14,
+        "total": 14,
+        "failures": [],
+        "finish_reason": "stop",
+        "decode_n": 14212,
+        "decode_tps": 133.0,
+        "wall_s": 114.1,
+        "reasoning_chars": 39031,
+        "code_lines": 367
+      },
+      "async_pool": {
+        "passed": 8,
+        "total": 8,
+        "failures": [],
+        "finish_reason": "stop",
+        "decode_n": 5089,
+        "decode_tps": 131.3,
+        "wall_s": 39.8,
+        "reasoning_chars": 15946,
+        "code_lines": 158
+      }
+    },
+    "total_passed": 32,
+    "total_tests": 32
+  },
+  "unsloth/Qwen4-35B-A3B-GGUF:Q4_K_XL": {
+    "tasks": {
+      "intervals": {
+        "passed": 2,
+        "total": 10,
+        "failures": [
+          "single: NameError: name 'pop_' is not defined",
+          "nested_preempt: NameError: name 'pop_' is not defined",
+          "merge_same_id: NameError: name 'pop_' is not defined",
+          "tie_break_lex: NameError: name 'pop_' is not defined",
+          "staircase: NameError: name 'pop_' is not defined",
+          "negative_coords: NameError: name 'pop_' is not defined",
+          "same_id_preempted_and_resumed: NameError: name 'pop_' is not defined",
+          "perf_20k: NameError: name 'pop_' is not defined"
+        ],
+        "finish_reason": "stop",
+        "decode_n": 4683,
+        "decode_tps": 229.8,
+        "wall_s": 21.0,
+        "reasoning_chars": 11316,
+        "code_lines": 139
+      },
+      "expr_eval": {
+        "passed": 0,
+        "total": 14,
+        "failures": [
+          "compile/load error: KeyError: 'evaluate'"
+        ],
+        "finish_reason": "length",
+        "decode_n": 16384,
+        "decode_tps": 222.2,
+        "wall_s": 74.3,
+        "reasoning_chars": 57422,
+        "code_lines": 0
+      },
+      "async_pool": {
+        "passed": 8,
+        "total": 8,
+        "failures": [],
+        "finish_reason": "stop",
+        "decode_n": 4395,
+        "decode_tps": 225.2,
+        "wall_s": 19.8,
+        "reasoning_chars": 13256,
+        "code_lines": 143
+      }
+    },
+    "total_passed": 10,
+    "total_tests": 32
+  }
+}

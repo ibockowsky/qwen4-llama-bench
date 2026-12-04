@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="368" viewBox="0 0 880 368">
+<style>
+  .bg { fill: #0d1117; }
+  .card { fill: #161b22; stroke: #30363d; stroke-width: 1; }
+  .track { fill: #21262d; }
+  .title { fill: #f0f6fc; font: 600 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+  .sub { fill: #8b949e; font: 400 11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+  .lbl { fill: #e6edf3; font: 600 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .val { fill: #f0f6fc; font: 700 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .note { fill: #8b949e; font: 400 11px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .foot { fill: #8b949e; font: 400 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+</style>
+<rect class="bg" width="880" height="368" rx="12" />
+<rect class="card" x="24" y="24" width="406" height="284" rx="10" />
+<text class="title" x="42" y="52">Decode Speed (Warm MoE Cache + MTP)</text>
+<text class="sub" x="42" y="71">512-token TypeScript generation</text>
+<text class="lbl" x="42" y="100">unsloth UD-Q4_K_XL</text>
+<text class="val" x="412" y="100" text-anchor="end">252.1 t/s</text>
+<rect class="track" x="42" y="108" width="370" height="11" rx="5.5" />
+<rect fill="#22c55e" x="42" y="108" width="370.0" height="11" rx="5.5" />
+<text class="note" x="42" y="135">100% VRAM · cold 221.1 t/s · VRAM 29.3/32.6 GB</text>
+<text class="lbl" x="42" y="168">ggml-org Q6_K</text>
+<text class="val" x="412" y="168" text-anchor="end">208.9 t/s</text>
+<rect class="track" x="42" y="176" width="370" height="11" rx="5.5" />
+<rect fill="#38bdf8" x="42" y="176" width="306.6" height="11" rx="5.5" />
+<text class="note" x="42" y="203">cmoe + 20 GB cache · cold 84.9 t/s · VRAM 30.3/32.6 GB</text>
+<text class="lbl" x="42" y="236">ggml-org Q8_0</text>
+<text class="val" x="412" y="236" text-anchor="end">132.8 t/s</text>
+<rect class="track" x="42" y="244" width="370" height="11" rx="5.5" />
+<rect fill="#f59e0b" x="42" y="244" width="194.9" height="11" rx="5.5" />
+<text class="note" x="42" y="271">cmoe + 20 GB cache · cold 67.5 t/s · VRAM 30.6/32.6 GB</text>
+<rect class="card" x="450" y="24" width="406" height="284" rx="10" />
+<text class="title" x="468" y="52">Prompt Prefill Speed (5,539 tokens)</text>
+<text class="sub" x="468" y="71">Large TypeScript context · batch 16384</text>
+<text class="lbl" x="468" y="100">unsloth UD-Q4_K_XL</text>
+<text class="val" x="838" y="100" text-anchor="end">9,754 t/s</text>
+<rect class="track" x="468" y="108" width="370" height="11" rx="5.5" />
+<rect fill="#22c55e" x="468" y="108" width="370.0" height="11" rx="5.5" />
+<text class="note" x="468" y="135">~0.57s for 5,539 tokens · MTP 63.8%</text>
+<text class="lbl" x="468" y="168">ggml-org Q6_K</text>
+<text class="val" x="838" y="168" text-anchor="end">3,898 t/s</text>
+<rect class="track" x="468" y="176" width="370" height="11" rx="5.5" />
+<rect fill="#38bdf8" x="468" y="176" width="147.9" height="11" rx="5.5" />
+<text class="note" x="468" y="203">~1.42s for 5,539 tokens · MTP 65.9%</text>
+<text class="lbl" x="468" y="236">ggml-org Q8_0</text>
+<text class="val" x="838" y="236" text-anchor="end">2,128 t/s</text>
+<rect class="track" x="468" y="244" width="370" height="11" rx="5.5" />
+<rect fill="#f59e0b" x="468" y="244" width="80.7" height="11" rx="5.5" />
+<text class="note" x="468" y="271">~2.60s for 5,539 tokens · MTP 63.0%</text>
+<text class="foot" x="24" y="354">RTX 5090 32 GB · Ryzen 9 9950X3D · 64 GB DDR5-6000 · llama.cpp b12970</text>
+</svg>
