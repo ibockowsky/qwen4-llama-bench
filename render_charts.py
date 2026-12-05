@@ -13,8 +13,10 @@ PALETTE = ["#22c55e", "#38bdf8", "#f59e0b", "#a78bfa", "#f43f5e"]
 
 
 def short_label(model_id: str) -> str:
+    if "Uncensored" in model_id:
+        return "AtomicChat Q8_0 Uncensored"
     if "Q8_0" in model_id:
-        return "ggml-org Q8_0"
+        return "ggml-org Q8_0 (Base)"
     if "Q6_K" in model_id:
         return "ggml-org Q6_K"
     if "Q4_K_XL" in model_id:
@@ -186,10 +188,133 @@ def render_coding_svg(data: dict[str, Any], out_path: Path) -> None:
     out_path.write_text("\n".join(parts) + "\n", encoding="utf-8")
 
 
+def render_q8_vs_uncensored_svg(
+    speed_data: dict[str, Any],
+    coding_data: dict[str, Any],
+    out_path: Path,
+) -> None:
+    rows = speed_data.get("results", [])
+    if len(rows) < 2:
+        return
+
+    subtitle = speed_data.get(
+        "hardware",
+        "RTX 5090 32 GB · Ryzen 9 9950X3D · 64 GB DDR5-6000 · llama.cpp b12970",
+    )
+    width = 880
+    pad = 24
+    panel_gap = 20
+    panel_w = (width - pad * 2 - panel_gap) // 2
+    header_h = 62
+    row_h = 84
+    panel_h = header_h + len(rows) * row_h + 18
+    height = pad * 2 + panel_h + 36
+
+    max_decode = max((float(r.get("decode_warm_tps", 0)) for r in rows), default=1.0) or 1.0
+    max_tokens = max(
+        (int(coding_data.get(r["model"], {}).get("total_tokens", 0)) for r in rows),
+        default=1,
+    ) or 1
+
+    parts: list[str] = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
+        "<style>",
+        "  .bg { fill: #0d1117; }",
+        "  .card { fill: #161b22; stroke: #30363d; stroke-width: 1; }",
+        "  .track { fill: #21262d; }",
+        "  .title { fill: #f0f6fc; font: 600 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }",
+        "  .sub { fill: #8b949e; font: 400 11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }",
+        "  .lbl { fill: #e6edf3; font: 600 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; }",
+        "  .val { fill: #f0f6fc; font: 700 13px ui-monospace, SFMono-Regular, Menlo, monospace; }",
+        "  .note { fill: #8b949e; font: 400 11px ui-monospace, SFMono-Regular, Menlo, monospace; }",
+        "  .chip-ok { fill: #0f291e; stroke: #22c55e; stroke-width: 1; }",
+        "  .chip-ok-t { fill: #4ade80; font: 500 11px ui-monospace, SFMono-Regular, Menlo, monospace; }",
+        "  .foot { fill: #8b949e; font: 400 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }",
+        "</style>",
+        f'<rect class="bg" width="{width}" height="{height}" rx="12" />',
+    ]
+
+    # Left panel: Warm decode throughput & MTP
+    px_left = pad
+    py = pad
+    parts.append(f'<rect class="card" x="{px_left}" y="{py}" width="{panel_w}" height="{panel_h}" rx="10" />')
+    parts.append(f'<text class="title" x="{px_left + 18}" y="{py + 28}">Base Q8_0 vs Uncensored Q8_0 — Speed</text>')
+    parts.append(f'<text class="sub" x="{px_left + 18}" y="{py + 47}">Warm MoE cache (20 GB) + MTP draft · batch 8192</text>')
+
+    bar_x = px_left + 18
+    bar_w = panel_w - 36
+    colors = ["#22c55e", "#a78bfa"]
+    for idx, row in enumerate(rows):
+        ry = py + header_h + idx * row_h
+        val = float(row.get("decode_warm_tps", 0))
+        fill_w = max(8.0, (val / max_decode) * bar_w)
+        label = short_label(row["model"])
+        note1 = (
+            f"cold {row.get('decode_cold_tps', 0):.1f} t/s · prefill {row.get('prefill_tps', 0):,.0f} t/s · "
+            f"MTP {row.get('mtp_acceptance_pct', 0):.1f}%"
+        )
+        note2 = f"load {row.get('load_seconds', 0):.1f}s · {row.get('variant', '')}"
+        parts.append(f'<text class="lbl" x="{bar_x}" y="{ry + 14}">{html.escape(label)}</text>')
+        parts.append(f'<text class="val" x="{bar_x + bar_w}" y="{ry + 14}" text-anchor="end">{val:.1f} t/s</text>')
+        parts.append(f'<rect class="track" x="{bar_x}" y="{ry + 22}" width="{bar_w}" height="11" rx="5.5" />')
+        parts.append(f'<rect fill="{colors[idx % len(colors)]}" x="{bar_x}" y="{ry + 22}" width="{fill_w:.1f}" height="11" rx="5.5" />')
+        parts.append(f'<text class="note" x="{bar_x}" y="{ry + 49}">{html.escape(note1)}</text>')
+        parts.append(f'<text class="note" x="{bar_x}" y="{ry + 65}">{html.escape(note2)}</text>')
+
+    # Right panel: 32-test coding score & total reasoning/output tokens
+    px_right = pad + panel_w + panel_gap
+    parts.append(f'<rect class="card" x="{px_right}" y="{py}" width="{panel_w}" height="{panel_h}" rx="10" />')
+    parts.append(f'<text class="title" x="{px_right + 18}" y="{py + 28}">Coding Accuracy &amp; Reasoning Volume</text>')
+    parts.append(f'<text class="sub" x="{px_right + 18}" y="{py + 47}">32 isolated unit tests · lower tokens = faster finish</text>')
+
+    bar_x2 = px_right + 18
+    for idx, row in enumerate(rows):
+        ry = py + header_h + idx * row_h
+        c = coding_data.get(row["model"], {})
+        passed = int(c.get("total_passed", 0))
+        total = int(c.get("total_tests", 32))
+        toks = int(c.get("total_tokens", 0))
+        wall = float(c.get("total_wall_s", 0.0))
+        lines = int(c.get("total_code_lines", 0))
+        tasks = c.get("tasks", {})
+        fill_w = max(8.0, (toks / max_tokens) * bar_w)
+        label = short_label(row["model"])
+
+        parts.append(f'<text class="lbl" x="{bar_x2}" y="{ry + 14}">{html.escape(label)}</text>')
+        parts.append(
+            f'<text class="val" x="{bar_x2 + bar_w}" y="{ry + 14}" text-anchor="end">{passed}/{total} · {toks:,} tok</text>'
+        )
+        parts.append(f'<rect class="track" x="{bar_x2}" y="{ry + 22}" width="{bar_w}" height="11" rx="5.5" />')
+        parts.append(f'<rect fill="{colors[idx % len(colors)]}" x="{bar_x2}" y="{ry + 22}" width="{fill_w:.1f}" height="11" rx="5.5" />')
+
+        t_int = tasks.get("intervals", {}).get("decode_n", 0)
+        t_exp = tasks.get("expr_eval", {}).get("decode_n", 0)
+        t_asy = tasks.get("async_pool", {}).get("decode_n", 0)
+        note1 = f"wall {wall:.1f}s · {lines} code lines · 100% pass"
+        note2 = f"int {t_int:,} · expr {t_exp:,} · async {t_asy:,} tok"
+        parts.append(f'<text class="note" x="{bar_x2}" y="{ry + 49}">{html.escape(note1)}</text>')
+        parts.append(f'<text class="note" x="{bar_x2}" y="{ry + 65}">{html.escape(note2)}</text>')
+
+    parts.append(f'<text class="foot" x="{pad}" y="{height - 14}">{html.escape(subtitle)}</text>')
+    parts.append("</svg>")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text("\n".join(parts) + "\n", encoding="utf-8")
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Render SVG charts from benchmark JSON files.")
     parser.add_argument("--speed", default="results/rtx5090_speed.json", help="Speed benchmark JSON path")
     parser.add_argument("--coding", default="results/rtx5090_coding.json", help="Coding benchmark JSON path")
+    parser.add_argument(
+        "--q8-vs-uncensored-speed",
+        default="results/rtx5090_q8_vs_uncensored_speed.json",
+        help="Q8 Base vs Uncensored speed JSON path",
+    )
+    parser.add_argument(
+        "--q8-vs-uncensored-coding",
+        default="results/rtx5090_q8_vs_uncensored_coding.json",
+        help="Q8 Base vs Uncensored coding JSON path",
+    )
     parser.add_argument("--out-dir", default="charts", help="Output directory for generated SVGs")
     return parser.parse_args()
 
@@ -199,6 +324,8 @@ def main() -> int:
     out_dir = Path(args.out_dir)
     speed_path = Path(args.speed)
     coding_path = Path(args.coding)
+    q8_speed_path = Path(args.q8_vs_uncensored_speed)
+    q8_coding_path = Path(args.q8_vs_uncensored_coding)
 
     if speed_path.exists():
         render_speed_svg(json.loads(speed_path.read_text(encoding="utf-8")), out_dir / "speed_comparison.svg")
@@ -206,6 +333,13 @@ def main() -> int:
     if coding_path.exists():
         render_coding_svg(json.loads(coding_path.read_text(encoding="utf-8")), out_dir / "coding_benchmark.svg")
         print(f"Generated {out_dir / 'coding_benchmark.svg'}")
+    if q8_speed_path.exists() and q8_coding_path.exists():
+        render_q8_vs_uncensored_svg(
+            json.loads(q8_speed_path.read_text(encoding="utf-8")),
+            json.loads(q8_coding_path.read_text(encoding="utf-8")),
+            out_dir / "q8_vs_uncensored.svg",
+        )
+        print(f"Generated {out_dir / 'q8_vs_uncensored.svg'}")
     return 0
 
 

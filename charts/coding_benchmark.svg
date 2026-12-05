@@ -19,7 +19,7 @@
 <text class="title" x="44" y="54">Isolated Coding Benchmark (32 Executable Unit Tests)</text>
 <text class="sub" x="836" y="54" text-anchor="end">cache_prompt=false · seed=42 · max_tokens=16384</text>
 <text class="sub" x="44" y="72">Fresh unload/load per model · zero shared context · Python 3 automated verification</text>
-<text class="lbl" x="44" y="104">ggml-org Q8_0</text>
+<text class="lbl" x="44" y="104">ggml-org Q8_0 (Base)</text>
 <text class="val" x="836" y="104" text-anchor="end">32 / 32 (100%)</text>
 <rect class="track" x="44" y="113" width="792" height="12" rx="6" />
 <rect fill="#22c55e" x="44" y="113" width="792.0" height="12" rx="6" />

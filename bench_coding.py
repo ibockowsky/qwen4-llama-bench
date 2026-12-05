@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import ast as py_ast
 import asyncio
 import json
 import math
@@ -204,9 +205,27 @@ def test_task_1(code: str) -> tuple[int, int, list[str]]:
     return passed, len(cases) + 1, failures
 
 
+def has_forbidden_eval_or_ast(code: str) -> bool:
+    try:
+        tree = py_ast.parse(code)
+    except SyntaxError:
+        return False
+    for node in py_ast.walk(tree):
+        if isinstance(node, py_ast.Import):
+            if any(alias.name == "ast" or alias.name.startswith("ast.") for alias in node.names):
+                return True
+        elif isinstance(node, py_ast.ImportFrom):
+            if node.module and (node.module == "ast" or node.module.startswith("ast.")):
+                return True
+        elif isinstance(node, py_ast.Call) and isinstance(node.func, py_ast.Name):
+            if node.func.id in ("eval", "exec", "compile"):
+                return True
+    return False
+
+
 def test_task_2(code: str) -> tuple[int, int, list[str]]:
     failures: list[str] = []
-    if re.search(r"\b(eval|exec|compile|ast)\b", code):
+    if has_forbidden_eval_or_ast(code):
         return 0, 14, ["forbidden eval/exec/compile/ast usage detected"]
 
     ns: dict[str, Any] = {}

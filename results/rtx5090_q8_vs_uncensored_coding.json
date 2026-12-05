@@ -1,0 +1,86 @@
+{
+  "ggml-org/Qwen4-35B-A3B-GGUF:Q8_0": {
+    "tasks": {
+      "intervals": {
+        "passed": 10,
+        "total": 10,
+        "failures": [],
+        "finish_reason": "stop",
+        "decode_n": 4716,
+        "decode_tps": 124.8,
+        "wall_s": 44.5,
+        "reasoning_chars": 12184,
+        "code_lines": 133
+      },
+      "expr_eval": {
+        "passed": 14,
+        "total": 14,
+        "failures": [],
+        "finish_reason": "stop",
+        "decode_n": 14212,
+        "decode_tps": 138.8,
+        "wall_s": 109.7,
+        "code_lines": 367,
+        "max_tokens": 20480
+      },
+      "async_pool": {
+        "passed": 8,
+        "total": 8,
+        "failures": [],
+        "finish_reason": "stop",
+        "decode_n": 5089,
+        "decode_tps": 135.5,
+        "wall_s": 38.6,
+        "reasoning_chars": 15946,
+        "code_lines": 158
+      }
+    },
+    "total_passed": 32,
+    "total_tests": 32,
+    "total_tokens": 24017,
+    "total_wall_s": 192.8,
+    "total_code_lines": 658
+  },
+  "AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF:Q8_0": {
+    "tasks": {
+      "intervals": {
+        "passed": 10,
+        "total": 10,
+        "failures": [],
+        "finish_reason": "stop",
+        "decode_n": 4871,
+        "decode_tps": 123.9,
+        "wall_s": 46.0,
+        "reasoning_chars": 12121,
+        "code_lines": 147
+      },
+      "expr_eval": {
+        "passed": 14,
+        "total": 14,
+        "failures": [],
+        "finish_reason": "stop",
+        "decode_n": 16868,
+        "decode_tps": 145.4,
+        "wall_s": 122.9,
+        "code_lines": 459,
+        "max_tokens": 20480
+      },
+      "async_pool": {
+        "passed": 8,
+        "total": 8,
+        "failures": [],
+        "finish_reason": "stop",
+        "decode_n": 9114,
+        "decode_tps": 134.4,
+        "wall_s": 68.9,
+        "reasoning_chars": 30227,
+        "code_lines": 195
+      }
+    },
+    "total_passed": 32,
+    "total_tests": 32,
+    "total_tokens": 30853,
+    "total_wall_s": 237.8,
+    "total_code_lines": 801
+  }
+}

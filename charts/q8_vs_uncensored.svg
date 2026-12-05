@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="332" viewBox="0 0 880 332">
+<style>
+  .bg { fill: #0d1117; }
+  .card { fill: #161b22; stroke: #30363d; stroke-width: 1; }
+  .track { fill: #21262d; }
+  .title { fill: #f0f6fc; font: 600 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+  .sub { fill: #8b949e; font: 400 11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+  .lbl { fill: #e6edf3; font: 600 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .val { fill: #f0f6fc; font: 700 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .note { fill: #8b949e; font: 400 11px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .chip-ok { fill: #0f291e; stroke: #22c55e; stroke-width: 1; }
+  .chip-ok-t { fill: #4ade80; font: 500 11px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .foot { fill: #8b949e; font: 400 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+</style>
+<rect class="bg" width="880" height="332" rx="12" />
+<rect class="card" x="24" y="24" width="406" height="248" rx="10" />
+<text class="title" x="42" y="52">Base Q8_0 vs Uncensored Q8_0 — Speed</text>
+<text class="sub" x="42" y="71">Warm MoE cache (20 GB) + MTP draft · batch 8192</text>
+<text class="lbl" x="42" y="100">ggml-org Q8_0 (Base)</text>
+<text class="val" x="412" y="100" text-anchor="end">147.9 t/s</text>
+<rect class="track" x="42" y="108" width="370" height="11" rx="5.5" />
+<rect fill="#22c55e" x="42" y="108" width="370.0" height="11" rx="5.5" />
+<text class="note" x="42" y="135">cold 73.6 t/s · prefill 1,415 t/s · MTP 63.0%</text>
+<text class="note" x="42" y="151">load 10.8s · Base (IQ4_NL engram, 49.0 GB)</text>
+<text class="lbl" x="42" y="184">AtomicChat Q8_0 Uncensored</text>
+<text class="val" x="412" y="184" text-anchor="end">145.8 t/s</text>
+<rect class="track" x="42" y="192" width="370" height="11" rx="5.5" />
+<rect fill="#a78bfa" x="42" y="192" width="364.7" height="11" rx="5.5" />
+<text class="note" x="42" y="219">cold 71.3 t/s · prefill 1,413 t/s · MTP 66.1%</text>
+<text class="note" x="42" y="235">load 13.5s · Uncensored (Q8_0 engram, 60.0 GB)</text>
+<rect class="card" x="450" y="24" width="406" height="248" rx="10" />
+<text class="title" x="468" y="52">Coding Accuracy &amp; Reasoning Volume</text>
+<text class="sub" x="468" y="71">32 isolated unit tests · lower tokens = faster finish</text>
+<text class="lbl" x="468" y="100">ggml-org Q8_0 (Base)</text>
+<text class="val" x="838" y="100" text-anchor="end">32/32 · 24,017 tok</text>
+<rect class="track" x="468" y="108" width="370" height="11" rx="5.5" />
+<rect fill="#22c55e" x="468" y="108" width="288.0" height="11" rx="5.5" />
+<text class="note" x="468" y="135">wall 192.8s · 658 code lines · 100% pass</text>
+<text class="note" x="468" y="151">int 4,716 · expr 14,212 · async 5,089 tok</text>
+<text class="lbl" x="468" y="184">AtomicChat Q8_0 Uncensored</text>
+<text class="val" x="838" y="184" text-anchor="end">32/32 · 30,853 tok</text>
+<rect class="track" x="468" y="192" width="370" height="11" rx="5.5" />
+<rect fill="#a78bfa" x="468" y="192" width="370.0" height="11" rx="5.5" />
+<text class="note" x="468" y="219">wall 237.8s · 801 code lines · 100% pass</text>
+<text class="note" x="468" y="235">int 4,871 · expr 16,868 · async 9,114 tok</text>
+<text class="foot" x="24" y="318">RTX 5090 32 GB · Ryzen 9 9950X3D · 64 GB DDR5-6000 · llama.cpp b12970</text>
+</svg>

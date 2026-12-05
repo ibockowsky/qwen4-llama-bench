@@ -1,0 +1,30 @@
+{
+  "hardware": "RTX 5090 32 GB · Ryzen 9 9950X3D · 64 GB DDR5-6000 · llama.cpp b12970",
+  "config": "cpu-moe + 20 GB GPU cache · batch=8192 · ubatch=2048 · MTP n-max=2 · ctx=131072 (q8_0 KV)",
+  "results": [
+    {
+      "model": "ggml-org/Qwen4-35B-A3B-GGUF:Q8_0",
+      "variant": "Base (IQ4_NL engram, 49.0 GB)",
+      "load_seconds": 10.8,
+      "decode_cold_tps": 73.6,
+      "decode_warm_tps": 147.9,
+      "mtp_acceptance_pct": 63.0,
+      "prefill_tokens": 5552,
+      "prefill_tps": 1414.9,
+      "vram_used_gb": 31.1,
+      "vram_total_gb": 32.6
+    },
+    {
+      "model": "AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF:Q8_0",
+      "variant": "Uncensored (Q8_0 engram, 60.0 GB)",
+      "load_seconds": 13.5,
+      "decode_cold_tps": 71.3,
+      "decode_warm_tps": 145.8,
+      "mtp_acceptance_pct": 66.1,
+      "prefill_tokens": 5552,
+      "prefill_tps": 1413.0,
+      "vram_used_gb": 30.8,
+      "vram_total_gb": 32.6
+    }
+  ]
+}
