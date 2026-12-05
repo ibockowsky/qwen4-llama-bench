@@ -137,11 +137,59 @@ Tests native multimodal grounding using `mmproj-Qwen4-35B-A3B-BF16.gguf` across 
 
 ---
 
+## 7. Reasoning Mode (`Thinking ON` vs `Thinking OFF`) on 32 Coding Tests
+
+Measures the real-world speed-vs-accuracy trade-off of toggling `chat_template_kwargs: {"enable_thinking": false}` per request on the full 32-test isolated coding suite ([`bench_thinking.py`](bench_thinking.py), [`results/rtx5090_thinking_comparison.json`](results/rtx5090_thinking_comparison.json)).
+
+![Thinking ON vs OFF comparison](charts/thinking_comparison.svg)
+
+| Model | Mode | `intervals` | `expr_eval` | `async_pool` | Total Score | Total Tokens | Total Wall | Speedup |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `ggml-org Q8_0` (Base) | Thinking **ON** | **10 / 10** | **14 / 14** | **8 / 8** | **32 / 32 (100%)** | 24,017 | 192.8s | 1.0× |
+| `ggml-org Q8_0` (Base) | Thinking **OFF** | 9 / 10 | **14 / 14** *(18.8s)* | **8 / 8** *(7.3s)* | **31 / 32 (96.9%)** | **6,033** (-75%) | **53.3s** | **3.6×** |
+| `AtomicChat Q8_0` (Uncensored) | Thinking **ON** | **10 / 10** | **14 / 14** | **8 / 8** | **32 / 32 (100%)** | 30,853 | 237.8s | 1.0× |
+| `AtomicChat Q8_0` (Uncensored) | Thinking **OFF** | **10 / 10** | 11 / 14 | **8 / 8** *(5.1s)* | 29 / 32 (90.6%) | 9,868 (-68%) | 80.5s | **3.0×** |
+
+- **Base `Q8_0` with Thinking OFF is shockingly strong:** it solved the entire 329-line recursive-descent `expr_eval` parser **14/14 in 18.8 seconds** (`158.1 t/s`) and `async_pool` **8/8 in 7.3 seconds**, missing only one interval-merge edge case (`31/32` overall) while cutting wall-clock time by **3.6×**.
+- **Uncensored `Q8_0` leans slightly harder on `<think>` for tricky grammars:** turning off thinking dropped `expr_eval` to `11/14` (unary `-2**2` precedence and `let` shadowing).
+
+---
+
+## 8. RTX 5090 `llama.cpp` Parameter Sweep (`moe-cache-mib` & MTP `n-max`)
+
+Controlled 8-configuration hardware sweep on `ggml-org/Qwen4-35B-A3B-GGUF:Q8_0` (`ctx=131,072`, `q8_0` KV cache, `mmproj-BF16`, `batch=8192`, `ubatch=2048`) measuring cold decode, warm MoE-cache steady-state decode, MTP draft acceptance, 5.5K prefill, and live `nvidia-smi` VRAM ([`bench_sweep.py`](bench_sweep.py), [`results/rtx5090_sweep.json`](results/rtx5090_sweep.json)).
+
+![RTX 5090 MoE cache and MTP sweep](charts/rtx5090_sweep.svg)
+
+### A. GPU MoE Cache Size Sweep (`MTP spec-draft-n-max = 2`)
+
+| `--moe-cache-mib` | Cold Decode | Warm Decode | Prefill (5.5K) | MTP | VRAM Used (RTX 5090) | Headroom |
+|---:|---:|---:|---:|---:|---:|---:|
+| `12,288` (12 GB) | 45.8 t/s | 73.7 t/s | 1,129 t/s | 65.4% | 22,803 / 32,607 MiB | 9.8 GB |
+| `16,384` (16 GB) | 59.8 t/s | 104.6 t/s | 1,313 t/s | 65.4% | 26,899 / 32,607 MiB | 5.7 GB |
+| `20,480` (20 GB) | 67.0 t/s | 132.8 t/s | 1,514 t/s | 63.2% | 30,995 / 32,607 MiB | 1.6 GB *(safe daily)* |
+| `21,504` (21 GB) | **69.8 t/s** | **143.2 t/s** | **1,596 t/s** | 63.2% | 32,019 / 32,607 MiB | 0.6 GB *(dedicated GPU)* |
+
+### B. MTP Speculative Decoding Sweep (`--moe-cache-mib 20480`)
+
+| `--spec-draft-n-max` | Cold Decode | Warm Decode | Prefill (5.5K) | MTP Acceptance | VRAM Used | Delta vs OFF |
+|---|---:|---:|---:|---:|---:|---:|
+| **OFF** (no draft) | 62.7 t/s | 113.0 t/s | 1,482 t/s | — | **28,603 MiB** (-2.4 GB) | baseline |
+| `n-max = 1` | **69.8 t/s** | 129.2 t/s | 1,470 t/s | **88.9%** | 31,003 MiB | +14.3% |
+| `n-max = 2` *(sweet spot)* | 67.0 t/s | **132.8 t/s** | 1,514 t/s | 63.2% | 30,995 MiB | **+17.5%** |
+| `n-max = 3` | 62.2 t/s | 117.6 t/s | 1,504 t/s | 43.7% | 31,005 MiB | +4.1% |
+| `n-max = 4` | 56.9 t/s | 113.3 t/s | **1,538 t/s** | 36.5% | 31,007 MiB | +0.3% |
+
+- **Every +1 GB of GPU MoE cache buys ~7.5–10 t/s linearly:** scaling `--moe-cache-mib` from `12 GB` to `21 GB` nearly **doubled** warm decode (`73.7 → 143.2 t/s`) and raised prefill by **+41%** (`1,129 → 1,596 t/s`). `20,480 MiB` is the safe daily default on a desktop GUI (`1.6 GB` headroom); `21,504 MiB` hits `143.2 t/s` with `588 MiB` free on an idle GPU.
+- **`--spec-draft-n-max 2` is the exact MTP sweet spot:** it delivers **+17.5% warm decode throughput** over autoregressive (`132.8` vs `113.0 t/s`). Pushing to `n-max = 3` or `4` causes acceptance to collapse (`43.7% → 36.5%`) and wipes out the speculative gain.
+
+---
+
 ## Key Takeaways
 
 - **Quantization shows up on long-horizon coding:** on `expr_eval`, only `Q8_0` cleanly terminated its reasoning (14,212 tokens, 367-line parser, 14/14 passing on the first try), while `Q6_K` and `UD-Q4_K_XL` overthought past 16,384 tokens, and `UD-Q4_K_XL` introduced a variable typo (`pop_`) on `intervals`.
-- **Abliteration preserved coding, 116K retrieval, tool-calling, and vision:** `AtomicChat Q8_0 Uncensored` matched `ggml-org Q8_0` at **32/32 coding**, **12/12 long-context needles (up to 116K)**, **12/12 agentic tool-calling checks (0 schema errors)**, and **16/16 multimodal vision checks**. Its only trade-off was +28.5% more verbose reasoning on heavy single-shot coding (`expr_eval` / `async_pool`), while actually finishing slightly faster on multi-turn tool-use (`36.5s` vs `36.9s`) and vision (`27.4s` vs `28.0s`).
-- **MoE cache warmup dominates first-turn latency:** the first request after loading a model incurs cold expert streaming (`~590 t/s` text prefill, `~9.4s` cold image prefill, `~60–74 t/s` decode); every subsequent request runs at **`2,100+ t/s` text prefill**, **`1.6–2.0s` image TTFT**, and **`110–148 t/s` decode** even past 100K context.
+- **Abliteration preserved coding, 116K retrieval, tool-calling, and vision:** `AtomicChat Q8_0 Uncensored` matched `ggml-org Q8_0` at **32/32 coding**, **12/12 long-context needles (up to 116K)**, **12/12 agentic tool-calling checks (0 schema errors)**, and **16/16 multimodal vision checks**. Its main trade-offs are +28.5% more verbose reasoning in `Thinking ON` coding and a steeper accuracy dip when `Thinking OFF` is forced (`29/32` vs Base's `31/32`).
+- **Optimal RTX 5090 daily recipe for `Qwen4-35B-A3B Q8_0`:** `--cpu-moe --moe-cache-mib 20480` (or `21504` headless), `--spec-type draft-mtp --spec-draft-n-max 2`, `batch-size 8192 / ubatch-size 2048`, `131K` `q8_0` KV cache, and toggle `enable_thinking: false` for fast interactive edits (3.6× faster wall-clock at 96.9% coding accuracy).
 
 ---
 
@@ -185,7 +233,21 @@ python3 bench_vision.py \
   --models ggml-org/Qwen4-35B-A3B-GGUF:Q8_0 AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF:Q8_0 \
   --out results/vision_results.json
 
-# 7. Regenerate all SVG charts
+# 7. Thinking ON vs OFF comparison on 32 coding tests
+python3 bench_thinking.py \
+  --base-url http://127.0.0.1:9931 \
+  --models ggml-org/Qwen4-35B-A3B-GGUF:Q8_0 AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF:Q8_0 \
+  --modes off on \
+  --out results/thinking_results.json
+
+# 8. Hardware parameter sweep (moe-cache-mib & MTP spec-draft-n-max presets)
+python3 bench_sweep.py \
+  --base-url http://127.0.0.1:9931 \
+  --models sweep-moe-12g sweep-moe-16g sweep-moe-20g-mtp2 sweep-moe-21g sweep-mtp-0 sweep-mtp-1 sweep-mtp-3 sweep-mtp-4 \
+  --vram-cmd "nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader,nounits" \
+  --out results/sweep_results.json
+
+# 9. Regenerate all SVG charts
 python3 render_charts.py --out-dir charts
 ```
 

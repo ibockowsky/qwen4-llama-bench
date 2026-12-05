@@ -635,6 +635,228 @@ def render_vision_svg(data: dict[str, Any], out_path: Path) -> None:
     out_path.write_text("\n".join(parts) + "\n", encoding="utf-8")
 
 
+def render_thinking_svg(data: dict[str, Any], out_path: Path) -> None:
+    rows = data.get("results", [])
+    if not rows:
+        return
+    subtitle = data.get(
+        "hardware",
+        "RTX 5090 32 GB · Ryzen 9 9950X3D · 64 GB DDR5-6000 · llama.cpp b12970",
+    )
+    width = 880
+    pad = 24
+    panel_gap = 20
+    panel_w = (width - pad * 2 - panel_gap) // 2
+    header_h = 62
+    row_h = 62
+    panel_h = header_h + len(rows) * row_h + 18
+    height = pad * 2 + panel_h + 36
+
+    max_wall = max((float(r.get("total_wall_s", 0)) for r in rows), default=1.0) or 1.0
+
+    parts: list[str] = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
+        "<style>",
+        "  .bg { fill: #0d1117; }",
+        "  .card { fill: #161b22; stroke: #30363d; stroke-width: 1; }",
+        "  .track { fill: #21262d; }",
+        "  .title { fill: #f0f6fc; font: 600 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }",
+        "  .sub { fill: #8b949e; font: 400 11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }",
+        "  .lbl { fill: #e6edf3; font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; }",
+        "  .val { fill: #f0f6fc; font: 700 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; }",
+        "  .note { fill: #8b949e; font: 400 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; }",
+        "  .foot { fill: #8b949e; font: 400 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }",
+        "</style>",
+        f'<rect class="bg" width="{width}" height="{height}" rx="12" />',
+    ]
+
+    # Left panel: Accuracy (32 unit tests)
+    px_l = pad
+    py = pad
+    parts.append(f'<rect class="card" x="{px_l}" y="{py}" width="{panel_w}" height="{panel_h}" rx="10" />')
+    parts.append(f'<text class="title" x="{px_l + 18}" y="{py + 28}">Thinking ON vs OFF — Coding Score</text>')
+    parts.append(f'<text class="sub" x="{px_l + 18}" y="{py + 46}">32 isolated unit tests (intervals, expr_eval, async_pool)</text>')
+
+    bar_x = px_l + 18
+    bar_w = panel_w - 36
+    for idx, row in enumerate(rows):
+        ry = py + header_h + idx * row_h
+        is_on = bool(row.get("enable_thinking", True))
+        is_unc = "Uncensored" in row.get("model", "")
+        tag = ("Uncensored" if is_unc else "Base Q8_0") + (" · Thinking ON" if is_on else " · Thinking OFF")
+        passed = int(row.get("total_passed", 0))
+        total = max(1, int(row.get("total_tests", 32)))
+        pct = (passed / total) * 100.0
+        fill_w = max(8.0, (passed / total) * bar_w)
+        color = "#22c55e" if passed == total else ("#38bdf8" if passed >= 31 else "#f59e0b")
+        tasks = row.get("tasks", {})
+        note = (
+            f"int {tasks.get('intervals', {}).get('passed', 0)}/10 · "
+            f"expr {tasks.get('expr_eval', {}).get('passed', 0)}/14 · "
+            f"async {tasks.get('async_pool', {}).get('passed', 0)}/8"
+        )
+        parts.append(f'<text class="lbl" x="{bar_x}" y="{ry + 14}">{html.escape(tag)}</text>')
+        parts.append(f'<text class="val" x="{bar_x + bar_w}" y="{ry + 14}" text-anchor="end">{passed}/{total} ({pct:.1f}%)</text>')
+        parts.append(f'<rect class="track" x="{bar_x}" y="{ry + 22}" width="{bar_w}" height="10" rx="5" />')
+        parts.append(f'<rect fill="{color}" x="{bar_x}" y="{ry + 22}" width="{fill_w:.1f}" height="10" rx="5" />')
+        parts.append(f'<text class="note" x="{bar_x}" y="{ry + 47}">{html.escape(note)}</text>')
+
+    # Right panel: Total Wall Time & Token Budget
+    px_r = pad + panel_w + panel_gap
+    parts.append(f'<rect class="card" x="{px_r}" y="{py}" width="{panel_w}" height="{panel_h}" rx="10" />')
+    parts.append(f'<text class="title" x="{px_r + 18}" y="{py + 28}">Total Wall Time &amp; Token Volume</text>')
+    parts.append(f'<text class="sub" x="{px_r + 18}" y="{py + 46}">Lower is faster · Thinking OFF cuts runtime 3.0–3.6x</text>')
+
+    bar_x2 = px_r + 18
+    for idx, row in enumerate(rows):
+        ry = py + header_h + idx * row_h
+        is_on = bool(row.get("enable_thinking", True))
+        is_unc = "Uncensored" in row.get("model", "")
+        tag = ("Uncensored" if is_unc else "Base Q8_0") + (" · Thinking ON" if is_on else " · Thinking OFF")
+        wall = float(row.get("total_wall_s", 0.0))
+        toks = int(row.get("total_tokens", 0))
+        tps = float(row.get("avg_decode_tps", 0.0))
+        fill_w = max(8.0, (wall / max_wall) * bar_w)
+        color = "#a78bfa" if is_on else "#22c55e"
+        note = f"{toks:,} total tok · avg {tps:.1f} t/s"
+        parts.append(f'<text class="lbl" x="{bar_x2}" y="{ry + 14}">{html.escape(tag)}</text>')
+        parts.append(f'<text class="val" x="{bar_x2 + bar_w}" y="{ry + 14}" text-anchor="end">{wall:.1f}s</text>')
+        parts.append(f'<rect class="track" x="{bar_x2}" y="{ry + 22}" width="{bar_w}" height="10" rx="5" />')
+        parts.append(f'<rect fill="{color}" x="{bar_x2}" y="{ry + 22}" width="{fill_w:.1f}" height="10" rx="5" />')
+        parts.append(f'<text class="note" x="{bar_x2}" y="{ry + 47}">{html.escape(note)}</text>')
+
+    parts.append(f'<text class="foot" x="{pad}" y="{height - 14}">{html.escape(subtitle)}</text>')
+    parts.append("</svg>")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text("\n".join(parts) + "\n", encoding="utf-8")
+
+
+def render_sweep_svg(data: dict[str, Any], out_path: Path) -> None:
+    rows = data.get("results", [])
+    if not rows:
+        return
+    by_id = {r["preset"]: r for r in rows}
+    moe_keys = [
+        ("sweep-moe-12g", "12 GB"),
+        ("sweep-moe-16g", "16 GB"),
+        ("sweep-moe-20g-mtp2", "20 GB"),
+        ("sweep-moe-21g", "21 GB"),
+    ]
+    mtp_keys = [
+        ("sweep-mtp-0", "OFF"),
+        ("sweep-mtp-1", "n=1"),
+        ("sweep-moe-20g-mtp2", "n=2"),
+        ("sweep-mtp-3", "n=3"),
+        ("sweep-mtp-4", "n=4"),
+    ]
+    subtitle = data.get(
+        "hardware",
+        "RTX 5090 32 GB · Ryzen 9 9950X3D · 64 GB DDR5-6000 · llama.cpp b12970",
+    )
+    width = 880
+    pad = 24
+    panel_gap = 20
+    panel_w = (width - pad * 2 - panel_gap) // 2
+    panel_h = 286
+    height = pad * 2 + panel_h + 36
+
+    parts: list[str] = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
+        "<style>",
+        "  .bg { fill: #0d1117; }",
+        "  .card { fill: #161b22; stroke: #30363d; stroke-width: 1; }",
+        "  .grid { stroke: #30363d; stroke-width: 1; }",
+        "  .title { fill: #f0f6fc; font: 600 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }",
+        "  .sub { fill: #8b949e; font: 400 11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }",
+        "  .val { fill: #f0f6fc; font: 700 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; }",
+        "  .note { fill: #8b949e; font: 400 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; }",
+        "  .peak { fill: #4ade80; font: 700 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; }",
+        "  .foot { fill: #8b949e; font: 400 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }",
+        "</style>",
+        f'<rect class="bg" width="{width}" height="{height}" rx="12" />',
+    ]
+
+    # Left panel: moe-cache-mib scaling
+    px_l = pad
+    py = pad
+    parts.append(f'<rect class="card" x="{px_l}" y="{py}" width="{panel_w}" height="{panel_h}" rx="10" />')
+    parts.append(f'<text class="title" x="{px_l + 18}" y="{py + 28}">GPU MoE Cache Size Sweep (Q8_0)</text>')
+    parts.append(f'<text class="sub" x="{px_l + 18}" y="{py + 46}">Warm decode t/s &amp; VRAM vs --moe-cache-mib (MTP n=2)</text>')
+
+    gx0, gx1 = px_l + 46, px_l + panel_w - 22
+    gy0, gy1 = py + 76, py + 232
+    y_min, y_max = 60.0, 155.0
+    for y_tick in (60, 85, 110, 135, 155):
+        yy = gy1 - ((y_tick - y_min) / (y_max - y_min)) * (gy1 - gy0)
+        dash = "" if y_tick == 60 else ' stroke-dasharray="3 3"'
+        parts.append(f'<line class="grid" x1="{gx0}" y1="{yy:.1f}" x2="{gx1}" y2="{yy:.1f}"{dash} />')
+        parts.append(f'<text class="note" x="{gx0 - 8}" y="{yy + 3.5:.1f}" text-anchor="end">{y_tick}</text>')
+
+    moe_pts: list[tuple[float, float, float, str, int]] = []
+    for i, (k, lbl) in enumerate(moe_keys):
+        r = by_id.get(k)
+        if not r:
+            continue
+        x = gx0 + 24 + i * ((gx1 - gx0 - 48) / max(1, len(moe_keys) - 1))
+        val = float(r["decode_warm_tps"])
+        yy = gy1 - ((val - y_min) / (y_max - y_min)) * (gy1 - gy0)
+        moe_pts.append((x, yy, val, lbl, int(r.get("vram_used_mib") or 0)))
+
+    poly = " ".join(f"{x:.1f},{y:.1f}" for x, y, *_ in moe_pts)
+    parts.append(f'<polyline fill="none" stroke="#22c55e" stroke-width="2.6" points="{poly}" />')
+    for i, (x, y, val, lbl, vram) in enumerate(moe_pts):
+        parts.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4.2" fill="#22c55e" />')
+        cls = "peak" if i == len(moe_pts) - 1 else "val"
+        anchor = "end" if i == len(moe_pts) - 1 else "middle"
+        dx = 6 if i == len(moe_pts) - 1 else 0
+        parts.append(f'<text class="{cls}" x="{x + dx:.1f}" y="{y - 10:.1f}" text-anchor="{anchor}">{val:.1f}</text>')
+        parts.append(f'<text class="note" x="{x:.1f}" y="{gy1 + 16}" text-anchor="middle">{lbl}</text>')
+        parts.append(f'<text class="note" x="{x:.1f}" y="{gy1 + 31}" text-anchor="middle">{vram / 1000:.1f}GB</text>')
+
+    # Right panel: MTP spec-draft-n-max inverted-U curve
+    px_r = pad + panel_w + panel_gap
+    parts.append(f'<rect class="card" x="{px_r}" y="{py}" width="{panel_w}" height="{panel_h}" rx="10" />')
+    parts.append(f'<text class="title" x="{px_r + 18}" y="{py + 28}">MTP Speculative Draft Sweep (n-max)</text>')
+    parts.append(f'<text class="sub" x="{px_r + 18}" y="{py + 46}">Warm decode t/s &amp; draft acceptance at 20 GB MoE cache</text>')
+
+    rx0, rx1 = px_r + 46, px_r + panel_w - 22
+    ry0, ry1 = py + 76, py + 232
+    ry_min, ry_max = 100.0, 145.0
+    for y_tick in (100, 115, 130, 145):
+        yy = ry1 - ((y_tick - ry_min) / (ry_max - ry_min)) * (ry1 - ry0)
+        dash = "" if y_tick == 100 else ' stroke-dasharray="3 3"'
+        parts.append(f'<line class="grid" x1="{rx0}" y1="{yy:.1f}" x2="{rx1}" y2="{yy:.1f}"{dash} />')
+        parts.append(f'<text class="note" x="{rx0 - 8}" y="{yy + 3.5:.1f}" text-anchor="end">{y_tick}</text>')
+
+    mtp_pts: list[tuple[float, float, float, str, float]] = []
+    for i, (k, lbl) in enumerate(mtp_keys):
+        r = by_id.get(k)
+        if not r:
+            continue
+        x = rx0 + 20 + i * ((rx1 - rx0 - 40) / max(1, len(mtp_keys) - 1))
+        val = float(r["decode_warm_tps"])
+        yy = ry1 - ((val - ry_min) / (ry_max - ry_min)) * (ry1 - ry0)
+        mtp_pts.append((x, yy, val, lbl, float(r.get("mtp_acceptance_pct") or 0.0)))
+
+    poly2 = " ".join(f"{x:.1f},{y:.1f}" for x, y, *_ in mtp_pts)
+    parts.append(f'<polyline fill="none" stroke="#38bdf8" stroke-width="2.6" points="{poly2}" />')
+    best_mtp = max((p[2] for p in mtp_pts), default=0.0)
+    for x, y, val, lbl, acc in mtp_pts:
+        is_best = abs(val - best_mtp) < 0.05
+        dot_color = "#22c55e" if is_best else "#38bdf8"
+        cls = "peak" if is_best else "val"
+        parts.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{5.0 if is_best else 4.0}" fill="{dot_color}" />')
+        parts.append(f'<text class="{cls}" x="{x:.1f}" y="{y - 11:.1f}" text-anchor="middle">{val:.1f}</text>')
+        parts.append(f'<text class="note" x="{x:.1f}" y="{ry1 + 16}" text-anchor="middle">{lbl}</text>')
+        acc_str = "—" if acc == 0 else f"{acc:.0f}%"
+        parts.append(f'<text class="note" x="{x:.1f}" y="{ry1 + 31}" text-anchor="middle">{acc_str}</text>')
+
+    parts.append(f'<text class="foot" x="{pad}" y="{height - 14}">{html.escape(subtitle)}</text>')
+    parts.append("</svg>")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text("\n".join(parts) + "\n", encoding="utf-8")
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Render SVG charts from benchmark JSON files.")
     parser.add_argument("--speed", default="results/rtx5090_speed.json", help="Speed benchmark JSON path")
@@ -652,6 +874,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--context", default="results/rtx5090_context.json", help="Long-context JSON path")
     parser.add_argument("--agentic", default="results/rtx5090_agentic.json", help="Agentic tool-calling JSON path")
     parser.add_argument("--vision", default="results/rtx5090_vision.json", help="Multimodal vision JSON path")
+    parser.add_argument("--thinking", default="results/rtx5090_thinking_comparison.json", help="Thinking ON vs OFF JSON path")
+    parser.add_argument("--sweep", default="results/rtx5090_sweep.json", help="RTX 5090 parameter sweep JSON path")
     parser.add_argument("--out-dir", default="charts", help="Output directory for generated SVGs")
     return parser.parse_args()
 
@@ -666,6 +890,8 @@ def main() -> int:
     context_path = Path(args.context)
     agentic_path = Path(args.agentic)
     vision_path = Path(args.vision)
+    thinking_path = Path(args.thinking)
+    sweep_path = Path(args.sweep)
 
     if speed_path.exists():
         render_speed_svg(json.loads(speed_path.read_text(encoding="utf-8")), out_dir / "speed_comparison.svg")
@@ -689,6 +915,12 @@ def main() -> int:
     if vision_path.exists():
         render_vision_svg(json.loads(vision_path.read_text(encoding="utf-8")), out_dir / "vision_benchmark.svg")
         print(f"Generated {out_dir / 'vision_benchmark.svg'}")
+    if thinking_path.exists():
+        render_thinking_svg(json.loads(thinking_path.read_text(encoding="utf-8")), out_dir / "thinking_comparison.svg")
+        print(f"Generated {out_dir / 'thinking_comparison.svg'}")
+    if sweep_path.exists():
+        render_sweep_svg(json.loads(sweep_path.read_text(encoding="utf-8")), out_dir / "rtx5090_sweep.svg")
+        print(f"Generated {out_dir / 'rtx5090_sweep.svg'}")
     return 0
 
 

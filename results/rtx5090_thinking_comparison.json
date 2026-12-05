@@ -1,0 +1,187 @@
+{
+  "hardware": "RTX 5090 32 GB \u00b7 Ryzen 9 9950X3D \u00b7 64 GB DDR5-6000 \u00b7 llama.cpp b12970",
+  "results": [
+    {
+      "model": "ggml-org/Qwen4-35B-A3B-GGUF:Q8_0",
+      "enable_thinking": true,
+      "total_passed": 32,
+      "total_tests": 32,
+      "total_tokens": 24017,
+      "total_wall_s": 192.8,
+      "avg_decode_tps": 133.0,
+      "tasks": {
+        "intervals": {
+          "passed": 10,
+          "total": 10,
+          "failures": [],
+          "finish_reason": "stop",
+          "decode_n": 4716,
+          "decode_tps": 124.8,
+          "wall_s": 44.5,
+          "reasoning_chars": 12184,
+          "code_lines": 133
+        },
+        "expr_eval": {
+          "passed": 14,
+          "total": 14,
+          "failures": [],
+          "finish_reason": "stop",
+          "decode_n": 14212,
+          "decode_tps": 138.8,
+          "wall_s": 109.7,
+          "code_lines": 367,
+          "max_tokens": 20480
+        },
+        "async_pool": {
+          "passed": 8,
+          "total": 8,
+          "failures": [],
+          "finish_reason": "stop",
+          "decode_n": 5089,
+          "decode_tps": 135.5,
+          "wall_s": 38.6,
+          "reasoning_chars": 15946,
+          "code_lines": 158
+        }
+      }
+    },
+    {
+      "model": "ggml-org/Qwen4-35B-A3B-GGUF:Q8_0",
+      "enable_thinking": false,
+      "total_passed": 31,
+      "total_tests": 32,
+      "total_tokens": 6033,
+      "total_wall_s": 53.3,
+      "avg_decode_tps": 135.4,
+      "tasks": {
+        "intervals": {
+          "passed": 9,
+          "total": 10,
+          "failures": [
+            "merge_same_id: got [(0, 3, 'a')] != [(0, 6, 'a')]"
+          ],
+          "finish_reason": "stop",
+          "decode_n": 2453,
+          "decode_tps": 117.8,
+          "wall_s": 27.2,
+          "reasoning_chars": 0,
+          "code_lines": 63
+        },
+        "expr_eval": {
+          "passed": 14,
+          "total": 14,
+          "failures": [],
+          "finish_reason": "stop",
+          "decode_n": 2765,
+          "decode_tps": 158.1,
+          "wall_s": 18.8,
+          "reasoning_chars": 0,
+          "code_lines": 329
+        },
+        "async_pool": {
+          "passed": 8,
+          "total": 8,
+          "failures": [],
+          "finish_reason": "stop",
+          "decode_n": 815,
+          "decode_tps": 130.4,
+          "wall_s": 7.3,
+          "reasoning_chars": 0,
+          "code_lines": 74
+        }
+      }
+    },
+    {
+      "model": "AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF:Q8_0",
+      "enable_thinking": true,
+      "total_passed": 32,
+      "total_tests": 32,
+      "total_tokens": 30853,
+      "total_wall_s": 237.8,
+      "avg_decode_tps": 134.6,
+      "tasks": {
+        "intervals": {
+          "passed": 10,
+          "total": 10,
+          "failures": [],
+          "finish_reason": "stop",
+          "decode_n": 4871,
+          "decode_tps": 123.9,
+          "wall_s": 46.0,
+          "reasoning_chars": 12121,
+          "code_lines": 147
+        },
+        "expr_eval": {
+          "passed": 14,
+          "total": 14,
+          "failures": [],
+          "finish_reason": "stop",
+          "decode_n": 16868,
+          "decode_tps": 145.4,
+          "wall_s": 122.9,
+          "code_lines": 459,
+          "max_tokens": 20480
+        },
+        "async_pool": {
+          "passed": 8,
+          "total": 8,
+          "failures": [],
+          "finish_reason": "stop",
+          "decode_n": 9114,
+          "decode_tps": 134.4,
+          "wall_s": 68.9,
+          "reasoning_chars": 30227,
+          "code_lines": 195
+        }
+      }
+    },
+    {
+      "model": "AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF:Q8_0",
+      "enable_thinking": false,
+      "total_passed": 29,
+      "total_tests": 32,
+      "total_tokens": 9868,
+      "total_wall_s": 80.5,
+      "avg_decode_tps": 142.9,
+      "tasks": {
+        "intervals": {
+          "passed": 10,
+          "total": 10,
+          "failures": [],
+          "finish_reason": "stop",
+          "decode_n": 6689,
+          "decode_tps": 131.2,
+          "wall_s": 57.8,
+          "reasoning_chars": 0,
+          "code_lines": 65
+        },
+        "expr_eval": {
+          "passed": 11,
+          "total": 14,
+          "failures": [
+            "unary_vs_pow_1: got 4 != -4",
+            "let_shadowing: ValueError: Unexpected token: IDENT ('x')",
+            "let_in_ternary: ValueError: Unexpected token: IDENT ('a')"
+          ],
+          "finish_reason": "stop",
+          "decode_n": 2605,
+          "decode_tps": 158.3,
+          "wall_s": 17.6,
+          "reasoning_chars": 0,
+          "code_lines": 312
+        },
+        "async_pool": {
+          "passed": 8,
+          "total": 8,
+          "failures": [],
+          "finish_reason": "stop",
+          "decode_n": 574,
+          "decode_tps": 139.2,
+          "wall_s": 5.1,
+          "reasoning_chars": 0,
+          "code_lines": 76
+        }
+      }
+    }
+  ]
+}
