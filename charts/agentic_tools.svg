@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="422" viewBox="0 0 880 422">
+<style>
+  .bg { fill: #0d1117; }
+  .card { fill: #161b22; stroke: #30363d; stroke-width: 1; }
+  .track { fill: #21262d; }
+  .title { fill: #f0f6fc; font: 600 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+  .sub { fill: #8b949e; font: 400 11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+  .lbl { fill: #e6edf3; font: 600 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .val { fill: #f0f6fc; font: 600 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .note { fill: #8b949e; font: 400 11px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .chip-ok { fill: #0f291e; stroke: #22c55e; stroke-width: 1; }
+  .chip-ok-t { fill: #4ade80; font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .foot { fill: #8b949e; font: 400 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+</style>
+<rect class="bg" width="880" height="422" rx="12" />
+<rect class="card" x="24" y="24" width="832" height="340" rx="10" />
+<text class="title" x="44" y="52">Agentic Tool-Calling &amp; Multi-Turn Debugging (4 Scenarios, 12 Checks)</text>
+<text class="sub" x="44" y="70">Native llama.cpp Jinja OpenAI tools API · wall-clock time &amp; tokens per scenario</text>
+<rect class="chip-ok" x="644" y="38" width="192" height="22" rx="11" />
+<text class="chip-ok-t" x="740.0" y="53" text-anchor="middle">Both 12/12 · 0 schema err</text>
+<circle cx="49" cy="84" r="4" fill="#22c55e" />
+<text class="note" x="58" y="88">ggml-org Q8_0 (Base) (36.9s · 1,866 tok)</text>
+<circle cx="349.0" cy="84" r="4" fill="#a78bfa" />
+<text class="note" x="358.0" y="88">AtomicChat Q8_0 Uncensored (36.5s · 1,797 tok)</text>
+<text class="lbl" x="44" y="112">parallel_lookup</text>
+<text class="note" x="179" y="112">4 typed parallel tool calls in turn 1</text>
+<text class="chip-ok-t" x="836" y="112" text-anchor="end">3/3 PASS</text>
+<rect class="track" x="44" y="121" width="582" height="10" rx="5" />
+<rect fill="#22c55e" x="44" y="121" width="552.7" height="10" rx="5" />
+<text class="val" x="836" y="130" text-anchor="end">17.0s · 622 tok ·  95.1 t/s</text>
+<rect class="track" x="44" y="136" width="582" height="10" rx="5" />
+<rect fill="#a78bfa" x="44" y="136" width="582.0" height="10" rx="5" />
+<text class="val" x="836" y="145" text-anchor="end">17.9s · 688 tok ·  86.1 t/s</text>
+<text class="lbl" x="44" y="174">bugfix_loop</text>
+<text class="note" x="179" y="174">Multi-turn read/edit/unittest patch loop</text>
+<text class="chip-ok-t" x="836" y="174" text-anchor="end">4/4 PASS</text>
+<rect class="track" x="44" y="183" width="582" height="10" rx="5" />
+<rect fill="#22c55e" x="44" y="183" width="390.2" height="10" rx="5" />
+<text class="val" x="836" y="192" text-anchor="end">12.0s · 723 tok ·  96.6 t/s</text>
+<rect class="track" x="44" y="198" width="582" height="10" rx="5" />
+<rect fill="#a78bfa" x="44" y="198" width="334.9" height="10" rx="5" />
+<text class="val" x="836" y="207" text-anchor="end">10.3s · 530 tok ·  93.4 t/s</text>
+<text class="lbl" x="44" y="236">error_recovery</text>
+<text class="note" x="179" y="236">SQL column error recovery + schema limits</text>
+<text class="chip-ok-t" x="836" y="236" text-anchor="end">3/3 PASS</text>
+<rect class="track" x="44" y="245" width="582" height="10" rx="5" />
+<rect fill="#22c55e" x="44" y="245" width="178.8" height="10" rx="5" />
+<text class="val" x="836" y="254" text-anchor="end"> 5.5s · 398 tok · 113.6 t/s</text>
+<rect class="track" x="44" y="260" width="582" height="10" rx="5" />
+<rect fill="#a78bfa" x="44" y="260" width="191.8" height="10" rx="5" />
+<text class="val" x="836" y="269" text-anchor="end"> 5.9s · 462 tok · 109.4 t/s</text>
+<text class="lbl" x="44" y="298">tool_boundary</text>
+<text class="note" x="179" y="298">Strict enum adherence, no fabricated tools</text>
+<text class="chip-ok-t" x="836" y="298" text-anchor="end">2/2 PASS</text>
+<rect class="track" x="44" y="307" width="582" height="10" rx="5" />
+<rect fill="#22c55e" x="44" y="307" width="78.0" height="10" rx="5" />
+<text class="val" x="836" y="316" text-anchor="end"> 2.4s · 123 tok · 111.1 t/s</text>
+<rect class="track" x="44" y="322" width="582" height="10" rx="5" />
+<rect fill="#a78bfa" x="44" y="322" width="78.0" height="10" rx="5" />
+<text class="val" x="836" y="331" text-anchor="end"> 2.4s · 117 tok · 105.0 t/s</text>
+<text class="foot" x="24" y="408">RTX 5090 32 GB · Ryzen 9 9950X3D · 64 GB DDR5-6000 · llama.cpp b12970</text>
+</svg>

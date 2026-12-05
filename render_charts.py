@@ -301,6 +301,243 @@ def render_q8_vs_uncensored_svg(
     out_path.write_text("\n".join(parts) + "\n", encoding="utf-8")
 
 
+def render_context_svg(data: dict[str, Any], out_path: Path) -> None:
+    rows = data.get("results", [])
+    if not rows:
+        return
+    subtitle = data.get(
+        "hardware",
+        "RTX 5090 32 GB · Ryzen 9 9950X3D · 64 GB DDR5-6000 · llama.cpp b12970",
+    )
+    kv_cache = data.get("kv_cache", "q8_0")
+    width = 880
+    pad = 24
+    panel_gap = 20
+    panel_w = (width - pad * 2 - panel_gap) // 2
+    panel_h = 286
+    height = pad * 2 + panel_h + 36
+
+    parts: list[str] = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
+        "<style>",
+        "  .bg { fill: #0d1117; }",
+        "  .card { fill: #161b22; stroke: #30363d; stroke-width: 1; }",
+        "  .track { fill: #21262d; }",
+        "  .grid { stroke: #30363d; stroke-width: 1; }",
+        "  .title { fill: #f0f6fc; font: 600 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }",
+        "  .sub { fill: #8b949e; font: 400 11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }",
+        "  .lbl { fill: #e6edf3; font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; }",
+        "  .val { fill: #f0f6fc; font: 700 12px ui-monospace, SFMono-Regular, Menlo, monospace; }",
+        "  .note { fill: #8b949e; font: 400 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; }",
+        "  .chip-ok { fill: #0f291e; stroke: #22c55e; stroke-width: 1; }",
+        "  .chip-ok-t { fill: #4ade80; font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; }",
+        "  .foot { fill: #8b949e; font: 400 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }",
+        "</style>",
+        f'<rect class="bg" width="{width}" height="{height}" rx="12" />',
+    ]
+
+    colors = ["#22c55e", "#a78bfa", "#38bdf8"]
+    tiers_ref = rows[0].get("tiers", [])
+
+    # Left panel: Decode scaling curve across context sizes
+    px_l = pad
+    py = pad
+    parts.append(f'<rect class="card" x="{px_l}" y="{py}" width="{panel_w}" height="{panel_h}" rx="10" />')
+    parts.append(f'<text class="title" x="{px_l + 18}" y="{py + 28}">Long-Context Decode (8K–116K)</text>')
+    parts.append(f'<text class="sub" x="{px_l + 18}" y="{py + 46}">KV cache: {html.escape(kv_cache)} · 3 needles/tier (early/mid/late)</text>')
+
+    badge_txt = f"{rows[0].get('total_needles_passed', 0)}/{rows[0].get('total_needles', 12)} needles"
+    bw = 104
+    parts.append(f'<rect class="chip-ok" x="{px_l + panel_w - 18 - bw}" y="{py + 14}" width="{bw}" height="22" rx="11" />')
+    parts.append(f'<text class="chip-ok-t" x="{px_l + panel_w - 18 - bw / 2:.1f}" y="{py + 29}" text-anchor="middle">{html.escape(badge_txt)}</text>')
+
+    # Legend
+    lx = px_l + 18
+    ly = py + 66
+    for idx, row in enumerate(rows):
+        parts.append(f'<circle cx="{lx + 5}" cy="{ly - 4}" r="4" fill="{colors[idx % len(colors)]}" />')
+        lbl = short_label(row["model"])
+        parts.append(f'<text class="note" x="{lx + 14}" y="{ly}">{html.escape(lbl)}</text>')
+        lx += len(lbl) * 6.8 + 26
+
+    # Chart plot area
+    gx0, gx1 = px_l + 48, px_l + panel_w - 22
+    gy0, gy1 = py + 86, py + 236
+    y_min, y_max = 60.0, 140.0
+    for y_tick in (60, 80, 100, 120, 140):
+        yy = gy1 - ((y_tick - y_min) / (y_max - y_min)) * (gy1 - gy0)
+        dash = '' if y_tick == 60 else ' stroke-dasharray="3 3"'
+        parts.append(f'<line class="grid" x1="{gx0}" y1="{yy:.1f}" x2="{gx1}" y2="{yy:.1f}"{dash} />')
+        parts.append(f'<text class="note" x="{gx0 - 8}" y="{yy + 3.5:.1f}" text-anchor="end">{y_tick}</text>')
+
+    n_pts = max(1, len(tiers_ref))
+    xs = [
+        gx0 + 18 + (i * (gx1 - gx0 - 36) / max(1, n_pts - 1))
+        for i in range(n_pts)
+    ]
+    for i, tier in enumerate(tiers_ref):
+        k_lbl = f"{round(tier.get('prompt_tokens', 0) / 1000)}K" + ("*" if i == 0 else "")
+        parts.append(f'<text class="note" x="{xs[i]:.1f}" y="{gy1 + 18}" text-anchor="middle">{html.escape(k_lbl)}</text>')
+
+    for idx, row in enumerate(rows):
+        pts: list[tuple[float, float, float]] = []
+        for i, tier in enumerate(row.get("tiers", [])):
+            val = float(tier.get("decode_tps", 0.0))
+            yy = gy1 - ((max(y_min, min(y_max, val)) - y_min) / (y_max - y_min)) * (gy1 - gy0)
+            pts.append((xs[i], yy, val))
+        poly = " ".join(f"{x:.1f},{y:.1f}" for x, y, _ in pts)
+        dash = ' stroke-dasharray="5 3"' if idx > 0 else ""
+        color = colors[idx % len(colors)]
+        parts.append(f'<polyline fill="none" stroke="{color}" stroke-width="2.4"{dash} points="{poly}" />')
+        for x, y, _ in pts:
+            parts.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.8" fill="{color}" />')
+
+    # Value callouts using first row (both models nearly overlap)
+    for i, tier in enumerate(tiers_ref):
+        vals = [float(r["tiers"][i]["decode_tps"]) for r in rows if i < len(r.get("tiers", []))]
+        avg_v = sum(vals) / len(vals)
+        yy = gy1 - ((max(y_min, min(y_max, avg_v)) - y_min) / (y_max - y_min)) * (gy1 - gy0)
+        if i == 0:
+            parts.append(f'<text class="note" x="{xs[i] + 10:.1f}" y="{yy + 12:.1f}">{avg_v:.0f} (cold)</text>')
+        elif i == len(tiers_ref) - 1:
+            lo, hi = min(vals), max(vals)
+            txt = f"{lo:.0f}–{hi:.0f} t/s" if abs(hi - lo) >= 1 else f"{avg_v:.0f} t/s"
+            parts.append(f'<text class="val" x="{xs[i] - 4:.1f}" y="{yy - 10:.1f}" text-anchor="end">{txt}</text>')
+        else:
+            parts.append(f'<text class="val" x="{xs[i]:.1f}" y="{yy - 10:.1f}" text-anchor="middle">{avg_v:.0f} t/s</text>')
+
+    parts.append(f'<text class="note" x="{px_l + 18}" y="{py + panel_h - 10}">*First request after load warms 20 GB GPU MoE cache</text>')
+
+    # Right panel: Prefill throughput & TTFT per context tier
+    px_r = pad + panel_w + panel_gap
+    parts.append(f'<rect class="card" x="{px_r}" y="{py}" width="{panel_w}" height="{panel_h}" rx="10" />')
+    parts.append(f'<text class="title" x="{px_r + 18}" y="{py + 28}">Prompt Prefill &amp; TTFT Scaling</text>')
+    parts.append(f'<text class="sub" x="{px_r + 18}" y="{py + 46}">Flat ~2,120+ t/s prefill from 34K to 116K tokens</text>')
+
+    max_pf = max((float(t.get("prefill_tps", 0)) for r in rows for t in r.get("tiers", [])), default=1.0) or 1.0
+    bar_x = px_r + 18
+    bar_w = panel_w - 36
+    row_h = 52
+    for i, tier in enumerate(tiers_ref):
+        ry = py + 64 + i * row_h
+        tok = int(tier.get("prompt_tokens", 0))
+        pf_base = float(tier.get("prefill_tps", 0))
+        ttft = float(tier.get("prefill_s", 0))
+        mtp = float(tier.get("mtp_acceptance_pct", 0))
+        pf_unc = float(rows[1]["tiers"][i]["prefill_tps"]) if len(rows) > 1 and i < len(rows[1].get("tiers", [])) else pf_base
+        label = f"{tok:,} tok" + (" (cold)" if i == 0 else "")
+        parts.append(f'<text class="lbl" x="{bar_x}" y="{ry + 12}">{html.escape(label)}</text>')
+        parts.append(f'<text class="val" x="{bar_x + bar_w}" y="{ry + 12}" text-anchor="end">{pf_base:,.0f} t/s · {ttft:.1f}s</text>')
+
+        w1 = max(8.0, (pf_base / max_pf) * bar_w)
+        w2 = max(8.0, (pf_unc / max_pf) * bar_w)
+        parts.append(f'<rect class="track" x="{bar_x}" y="{ry + 19}" width="{bar_w}" height="7" rx="3.5" />')
+        parts.append(f'<rect fill="{colors[0]}" x="{bar_x}" y="{ry + 19}" width="{w1:.1f}" height="7" rx="3.5" />')
+        parts.append(f'<rect class="track" x="{bar_x}" y="{ry + 29}" width="{bar_w}" height="7" rx="3.5" />')
+        parts.append(f'<rect fill="{colors[1]}" x="{bar_x}" y="{ry + 29}" width="{w2:.1f}" height="7" rx="3.5" />')
+        parts.append(f'<text class="note" x="{bar_x}" y="{ry + 47}">MTP {mtp:.1f}% · 3/3 needles (E/M/L)</text>')
+
+    parts.append(f'<text class="foot" x="{pad}" y="{height - 14}">{html.escape(subtitle)}</text>')
+    parts.append("</svg>")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text("\n".join(parts) + "\n", encoding="utf-8")
+
+
+def render_agentic_svg(data: dict[str, Any], out_path: Path) -> None:
+    rows = data.get("results", [])
+    if not rows:
+        return
+    subtitle = data.get(
+        "hardware",
+        "RTX 5090 32 GB · Ryzen 9 9950X3D · 64 GB DDR5-6000 · llama.cpp b12970",
+    )
+    scenario_order = [
+        ("parallel_lookup", "4 typed parallel tool calls in turn 1"),
+        ("bugfix_loop", "Multi-turn read/edit/unittest patch loop"),
+        ("error_recovery", "SQL column error recovery + schema limits"),
+        ("tool_boundary", "Strict enum adherence, no fabricated tools"),
+    ]
+    width = 880
+    pad = 24
+    header_h = 72
+    row_h = 62
+    card_h = header_h + len(scenario_order) * row_h + 20
+    height = pad * 2 + card_h + 34
+
+    max_wall = max(
+        (float(r.get("scenarios", {}).get(k, {}).get("wall_s", 0)) for r in rows for k, _ in scenario_order),
+        default=1.0,
+    ) or 1.0
+
+    parts: list[str] = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
+        "<style>",
+        "  .bg { fill: #0d1117; }",
+        "  .card { fill: #161b22; stroke: #30363d; stroke-width: 1; }",
+        "  .track { fill: #21262d; }",
+        "  .title { fill: #f0f6fc; font: 600 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }",
+        "  .sub { fill: #8b949e; font: 400 11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }",
+        "  .lbl { fill: #e6edf3; font: 600 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; }",
+        "  .val { fill: #f0f6fc; font: 600 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; }",
+        "  .note { fill: #8b949e; font: 400 11px ui-monospace, SFMono-Regular, Menlo, monospace; }",
+        "  .chip-ok { fill: #0f291e; stroke: #22c55e; stroke-width: 1; }",
+        "  .chip-ok-t { fill: #4ade80; font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; }",
+        "  .foot { fill: #8b949e; font: 400 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }",
+        "</style>",
+        f'<rect class="bg" width="{width}" height="{height}" rx="12" />',
+        f'<rect class="card" x="{pad}" y="{pad}" width="{width - pad * 2}" height="{card_h}" rx="10" />',
+        f'<text class="title" x="{pad + 20}" y="{pad + 28}">Agentic Tool-Calling &amp; Multi-Turn Debugging (4 Scenarios, 12 Checks)</text>',
+        f'<text class="sub" x="{pad + 20}" y="{pad + 46}">Native llama.cpp Jinja OpenAI tools API · wall-clock time &amp; tokens per scenario</text>',
+    ]
+
+    badge_txt = f"Both {rows[0].get('total_passed', 0)}/{rows[0].get('total_checks', 12)} · 0 schema err"
+    bw = 192
+    parts.append(f'<rect class="chip-ok" x="{width - pad - 20 - bw}" y="{pad + 14}" width="{bw}" height="22" rx="11" />')
+    parts.append(f'<text class="chip-ok-t" x="{width - pad - 20 - bw / 2:.1f}" y="{pad + 29}" text-anchor="middle">{html.escape(badge_txt)}</text>')
+
+    colors = ["#22c55e", "#a78bfa", "#38bdf8"]
+    lx = pad + 20
+    ly = pad + 64
+    for idx, row in enumerate(rows):
+        lbl = f"{short_label(row['model'])} ({row.get('total_wall_s', 0):.1f}s · {row.get('total_tokens', 0):,} tok)"
+        parts.append(f'<circle cx="{lx + 5}" cy="{ly - 4}" r="4" fill="{colors[idx % len(colors)]}" />')
+        parts.append(f'<text class="note" x="{lx + 14}" y="{ly}">{html.escape(lbl)}</text>')
+        lx += len(lbl) * 6.8 + 28
+
+    bar_x = pad + 20
+    bar_w = width - pad * 2 - 250
+    val_x = width - pad - 20
+
+    for s_idx, (key, desc) in enumerate(scenario_order):
+        ry = pad + header_h + s_idx * row_h
+        s0 = rows[0].get("scenarios", {}).get(key, {})
+        parts.append(f'<text class="lbl" x="{bar_x}" y="{ry + 16}">{html.escape(key)}</text>')
+        parts.append(f'<text class="note" x="{bar_x + 135}" y="{ry + 16}">{html.escape(desc)}</text>')
+        parts.append(
+            f'<text class="chip-ok-t" x="{val_x}" y="{ry + 16}" text-anchor="end">'
+            f'{s0.get("passed", 0)}/{s0.get("total", 0)} PASS</text>'
+        )
+
+        for r_idx, row in enumerate(rows):
+            sc = row.get("scenarios", {}).get(key, {})
+            wall = float(sc.get("wall_s", 0.0))
+            tok = int(sc.get("tokens", 0))
+            tps = float(sc.get("avg_tps", 0.0))
+            fw = max(10.0, (wall / max_wall) * bar_w)
+            by = ry + 25 + r_idx * 15
+            parts.append(f'<rect class="track" x="{bar_x}" y="{by}" width="{bar_w}" height="10" rx="5" />')
+            parts.append(f'<rect fill="{colors[r_idx % len(colors)]}" x="{bar_x}" y="{by}" width="{fw:.1f}" height="10" rx="5" />')
+            parts.append(
+                f'<text class="val" x="{val_x}" y="{by + 9}" text-anchor="end">'
+                f'{wall:4.1f}s · {tok:3d} tok · {tps:5.1f} t/s</text>'
+            )
+
+    parts.append(f'<text class="foot" x="{pad}" y="{height - 14}">{html.escape(subtitle)}</text>')
+    parts.append("</svg>")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text("\n".join(parts) + "\n", encoding="utf-8")
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Render SVG charts from benchmark JSON files.")
     parser.add_argument("--speed", default="results/rtx5090_speed.json", help="Speed benchmark JSON path")
@@ -315,6 +552,8 @@ def parse_args() -> argparse.Namespace:
         default="results/rtx5090_q8_vs_uncensored_coding.json",
         help="Q8 Base vs Uncensored coding JSON path",
     )
+    parser.add_argument("--context", default="results/rtx5090_context.json", help="Long-context JSON path")
+    parser.add_argument("--agentic", default="results/rtx5090_agentic.json", help="Agentic tool-calling JSON path")
     parser.add_argument("--out-dir", default="charts", help="Output directory for generated SVGs")
     return parser.parse_args()
 
@@ -326,6 +565,8 @@ def main() -> int:
     coding_path = Path(args.coding)
     q8_speed_path = Path(args.q8_vs_uncensored_speed)
     q8_coding_path = Path(args.q8_vs_uncensored_coding)
+    context_path = Path(args.context)
+    agentic_path = Path(args.agentic)
 
     if speed_path.exists():
         render_speed_svg(json.loads(speed_path.read_text(encoding="utf-8")), out_dir / "speed_comparison.svg")
@@ -340,6 +581,12 @@ def main() -> int:
             out_dir / "q8_vs_uncensored.svg",
         )
         print(f"Generated {out_dir / 'q8_vs_uncensored.svg'}")
+    if context_path.exists():
+        render_context_svg(json.loads(context_path.read_text(encoding="utf-8")), out_dir / "long_context.svg")
+        print(f"Generated {out_dir / 'long_context.svg'}")
+    if agentic_path.exists():
+        render_agentic_svg(json.loads(agentic_path.read_text(encoding="utf-8")), out_dir / "agentic_tools.svg")
+        print(f"Generated {out_dir / 'agentic_tools.svg'}")
     return 0
 
 

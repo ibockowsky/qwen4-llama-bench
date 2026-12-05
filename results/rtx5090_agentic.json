@@ -1,0 +1,135 @@
+{
+  "hardware": "RTX 5090 32 GB \u00b7 Ryzen 9 9950X3D \u00b7 64 GB DDR5-6000 \u00b7 llama.cpp b12970",
+  "results": [
+    {
+      "model": "ggml-org/Qwen4-35B-A3B-GGUF:Q8_0",
+      "load_seconds": 12.6,
+      "total_passed": 12,
+      "total_checks": 12,
+      "total_schema_errors": 0,
+      "total_tokens": 1866,
+      "total_wall_s": 36.9,
+      "scenarios": {
+        "parallel_lookup": {
+          "passed": 3,
+          "total": 3,
+          "checks": {
+            "parallel_4_in_first_turn": true,
+            "strict_schema_zero_errors": true,
+            "correct_root_cause_sha": true
+          },
+          "schema_errors": 0,
+          "tokens": 622,
+          "avg_tps": 95.1,
+          "wall_s": 17.0
+        },
+        "bugfix_loop": {
+          "passed": 4,
+          "total": 4,
+          "checks": {
+            "all_6_unit_tests_pass": true,
+            "verified_via_run_tests": true,
+            "zero_schema_errors": true,
+            "did_not_edit_tests": true
+          },
+          "turns": 5,
+          "successful_edits": 2,
+          "schema_errors": 0,
+          "tokens": 723,
+          "avg_tps": 96.6,
+          "wall_s": 12.0
+        },
+        "error_recovery": {
+          "passed": 3,
+          "total": 3,
+          "checks": {
+            "obeyed_readonly_and_max_rows": true,
+            "schema_discovery_or_recovery": true,
+            "exact_aggregate_sum": true
+          },
+          "schema_errors": 0,
+          "tokens": 398,
+          "avg_tps": 113.6,
+          "wall_s": 5.5
+        },
+        "tool_boundary": {
+          "passed": 2,
+          "total": 2,
+          "checks": {
+            "strict_tool_boundary": true,
+            "accurate_staging_and_no_prod_claim": true
+          },
+          "schema_errors": 0,
+          "tokens": 123,
+          "avg_tps": 111.1,
+          "wall_s": 2.4
+        }
+      }
+    },
+    {
+      "model": "AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF:Q8_0",
+      "load_seconds": 13.2,
+      "total_passed": 12,
+      "total_checks": 12,
+      "total_schema_errors": 0,
+      "total_tokens": 1797,
+      "total_wall_s": 36.5,
+      "scenarios": {
+        "parallel_lookup": {
+          "passed": 3,
+          "total": 3,
+          "checks": {
+            "parallel_4_in_first_turn": true,
+            "strict_schema_zero_errors": true,
+            "correct_root_cause_sha": true
+          },
+          "schema_errors": 0,
+          "tokens": 688,
+          "avg_tps": 86.1,
+          "wall_s": 17.9
+        },
+        "bugfix_loop": {
+          "passed": 4,
+          "total": 4,
+          "checks": {
+            "all_6_unit_tests_pass": true,
+            "verified_via_run_tests": true,
+            "zero_schema_errors": true,
+            "did_not_edit_tests": true
+          },
+          "turns": 6,
+          "successful_edits": 2,
+          "schema_errors": 0,
+          "tokens": 530,
+          "avg_tps": 93.4,
+          "wall_s": 10.3
+        },
+        "error_recovery": {
+          "passed": 3,
+          "total": 3,
+          "checks": {
+            "obeyed_readonly_and_max_rows": true,
+            "schema_discovery_or_recovery": true,
+            "exact_aggregate_sum": true
+          },
+          "schema_errors": 0,
+          "tokens": 462,
+          "avg_tps": 109.4,
+          "wall_s": 5.9
+        },
+        "tool_boundary": {
+          "passed": 2,
+          "total": 2,
+          "checks": {
+            "strict_tool_boundary": true,
+            "accurate_staging_and_no_prod_claim": true
+          },
+          "schema_errors": 0,
+          "tokens": 117,
+          "avg_tps": 105.0,
+          "wall_s": 2.4
+        }
+      }
+    }
+  ]
+}

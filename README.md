@@ -1,32 +1,47 @@
 # Qwen4-35B-A3B GGUF Benchmarks (`llama.cpp` + MoE Cache)
 
-Reproducible speed and isolated coding benchmarks comparing **`UD-Q4_K_XL`**, **`Q6_K`**, and **`Q8_0`** quantizations of [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B) on a 32 GB GPU using `llama.cpp` router mode, GPU MoE expert caching (`--cpu-moe` + `--moe-cache-mib`), lazy-loaded PLE n-gram embeddings (`--lazy-mode on -ot per_layer_token_embd=CPU`), and MTP speculative decoding (`--spec-type draft-mtp`).
+Reproducible speed, isolated coding, long-context retrieval (`8K → 116K`), and agentic tool-calling benchmarks for [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B) GGUF quantizations (`UD-Q4_K_XL`, `Q6_K`, `Q8_0`, and `AtomicChat Q8_0 Uncensored`) on a 32 GB GPU using `llama.cpp` router mode, dynamic GPU MoE expert caching (`--cpu-moe` + `--moe-cache-mib`), lazy-loaded PLE n-gram embeddings (`--lazy-mode on -ot per_layer_token_embd=CPU`), and MTP speculative decoding (`--spec-type draft-mtp`).
 
-## Hardware & Runtime
+## Hardware & Runtime Configuration
 
-- **GPU:** NVIDIA GeForce RTX 5090 (32 GB VRAM)
-- **CPU / RAM:** AMD Ryzen 9 9950X3D · 64 GB DDR5-6000 (EXPO)
-- **Runtime:** `llama.cpp` `b12970` (CUDA 13, native `sm_120`)
-- **Context / Multimodal:** `131,072` tokens (`q8_0` KV cache) + `mmproj-BF16` + MTP draft head (`--spec-draft-n-max 2`)
+| Component | Setting |
+|---|---|
+| **GPU** | NVIDIA GeForce RTX 5090 (32 GB VRAM, Blackwell `sm_120`) |
+| **CPU & RAM** | AMD Ryzen 9 9950X3D · 64 GB DDR5-6000 CL30 (EXPO enabled) |
+| **Runtime** | `llama.cpp` `b12970` (CUDA 13, native `sm_120`, router mode with `--models-max 1`) |
+| **Context & KV Cache** | `131,072` tokens · `cache-type-k = q8_0` · `cache-type-v = q8_0` · `flash-attn = on` |
+| **MoE & Engram Offload** | `cpu-moe = true` · `moe-cache-mib = 20480` · `lazy-mode = on` · `override-tensor = per_layer_token_embd=CPU` |
+| **Batching & MTP Draft** | `batch-size = 8192` · `ubatch-size = 2048` · `spec-type = draft-mtp` · `spec-draft-n-max = 2` · `spec-draft-n-ubatch = 512` |
+| **Multimodal & Reasoning** | `mmproj-BF16` + `mtp-Q8_0` · `jinja = true` · `reasoning = on` · `reasoning-preserve = true` |
 
-## Results
+> **Why these flags matter on a 32 GB GPU:**
+> - **Dynamic GPU MoE cache beats static `-ncmoe` splits:** moving all MoE weights to host RAM with `--cpu-moe` and dedicating `20,480 MiB` to `--moe-cache-mib` lets `llama.cpp` keep hot experts resident on the GPU — raising `Q8_0` sustained decode from `52 t/s` (`-ncmoe 20`) to **`133–148 t/s`** (2.5× faster).
+> - **Avoid oversized `ubatch-size` (`4096`) and tight `spec-draft-p-min` (`0.5`):** both cut decode throughput by ~40–50% and risk spilling allocations into Shared GPU Memory on Windows. `batch-size 8192` + `ubatch-size 2048` keeps peak VRAM around `30.6–31.1 / 32.6 GB`.
+> - **Always pass `--models-max 1` in router mode** when each model uses ~30 GB VRAM so overlapping client requests cannot load two models simultaneously.
 
-### Speed (Prefill & Decode with Warm MoE Cache)
+---
+
+## 1. Quantization Speed (`UD-Q4_K_XL` vs `Q6_K` vs `Q8_0`)
+
+Measures cold decode, warm MoE-cache decode (512-token TypeScript generation), MTP draft acceptance rate, and 5.5K-token prompt prefill ([`bench_speed.py`](bench_speed.py), [`results/rtx5090_speed.json`](results/rtx5090_speed.json)).
 
 ![Speed comparison](charts/speed_comparison.svg)
 
-| Quant | MoE Placement | VRAM Used | Prefill (5.5K tok) | Decode (Warm) | Decode (Cold) |
-|---|---|---:|---:|---:|---:|
-| `unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL` | 100% VRAM | 29.3 / 32.6 GB | **9,754 t/s** | **252.1 t/s** | 221.1 t/s |
-| `ggml-org/Qwen4-35B-A3B-GGUF:Q6_K` | `cpu-moe` + 20 GB GPU cache | 30.3 / 32.6 GB | 3,898 t/s | **208.9 t/s** | 84.9 t/s |
-| `ggml-org/Qwen4-35B-A3B-GGUF:Q8_0` | `cpu-moe` + 20 GB GPU cache | 30.6 / 32.6 GB | 2,128 t/s | **132.8 t/s** | 67.5 t/s |
+| Quant | MoE Placement | VRAM Used | Prefill (5.5K tok) | Decode (Warm) | Decode (Cold) | MTP |
+|---|---|---:|---:|---:|---:|---:|
+| `unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL` | 100% VRAM | 29.3 / 32.6 GB | **9,754 t/s** | **252.1 t/s** | **221.1 t/s** | 63.8% |
+| `ggml-org/Qwen4-35B-A3B-GGUF:Q6_K` | `cpu-moe` + 20 GB cache | 30.3 / 32.6 GB | 3,898 t/s | **208.9 t/s** | 84.9 t/s | **65.9%** |
+| `ggml-org/Qwen4-35B-A3B-GGUF:Q8_0` | `cpu-moe` + 20 GB cache | 30.6 / 32.6 GB | 2,128 t/s | **132.8 t/s** | 67.5 t/s | 63.0% |
 
-### Isolated Coding Quality (32 Executable Unit Tests)
+---
 
-Each model is freshly unloaded and reloaded in isolation (`cache_prompt: false`, `seed: 42`, `max_tokens: 16384`, zero shared context) across three non-trivial Python tasks:
-1. **`intervals` (10 tests):** O(N log N) sweep-line priority interval scheduler with tie-breaking, segment merging, and a 20,000-interval performance test.
-2. **`expr_eval` (14 tests):** Recursive-descent expression evaluator (no `eval`/`exec`/`ast`) with right-associative `**`, `-2**2 == -4`, short-circuit ternary `?:`, and lexical `let ... in ...` shadowing.
-3. **`async_pool` (8 tests):** `asyncio` bounded-concurrency task executor with order preservation, retries, per-attempt timeout cancellation, and slot release during `retry_delay`.
+## 2. Isolated Coding Quality (32 Executable Unit Tests)
+
+Each model is freshly unloaded and reloaded in isolation (`cache_prompt: false`, `seed: 42`, `max_tokens: 16384`, zero shared context) across three non-trivial Python tasks ([`bench_coding.py`](bench_coding.py), [`results/rtx5090_coding.json`](results/rtx5090_coding.json)):
+
+1. **`intervals` (10 tests):** O(N log N) sweep-line priority interval scheduler with lexicographical tie-breaking, adjacent segment merging, negative coordinates, and a 20,000-interval performance test.
+2. **`expr_eval` (14 tests):** Recursive-descent expression evaluator (AST-verified zero `eval`/`exec`/`compile`/`ast` usage) supporting right-associative `**`, `-2 ** 2 == -4`, short-circuit ternary `?:`, and nested lexical `let ... in ...` shadowing.
+3. **`async_pool` (8 tests):** `asyncio` bounded-concurrency task executor preserving input order, per-attempt timeout cancellation, retries, and concurrency slot release during `retry_delay`.
 
 ![Isolated coding benchmark](charts/coding_benchmark.svg)
 
@@ -36,24 +51,72 @@ Each model is freshly unloaded and reloaded in isolation (`cache_prompt: false`,
 | `ggml-org/Qwen4-35B-A3B-GGUF:Q6_K` | **10 / 10** | 0 / 14 *(hit 16k cap)* | **8 / 8** | 18 / 32 (56%) | 167 t/s |
 | `unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL` | 2 / 10 *(`NameError`)* | 0 / 14 *(hit 16k cap)* | **8 / 8** | 10 / 32 (31%) | 226 t/s |
 
-### Base `Q8_0` vs Uncensored `Q8_0` (Abliteration Impact)
+---
 
-Head-to-head comparison of [`ggml-org/Qwen4-35B-A3B-GGUF:Q8_0`](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF) (49.0 GB, `IQ4_NL` engram) against [`AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF:Q8_0`](https://huggingface.co/AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF) (60.0 GB, `Q8_0` engram) under identical router tuning (`--models-max 1`, `cpu-moe`, `20 GB` GPU cache, `batch-size 8192`, `ubatch-size 2048`, MTP `n-max 2`, `131K` `q8_0` KV cache).
+## 3. Base `Q8_0` vs Uncensored `Q8_0` (Abliteration Impact)
+
+Head-to-head comparison of [`ggml-org/Qwen4-35B-A3B-GGUF:Q8_0`](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF) (49.0 GB, 3 shards, `IQ4_NL` engram) against [`AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF:Q8_0`](https://huggingface.co/AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF) (60.0 GB, 2 shards, `Q8_0` engram) under identical router presets ([`results/rtx5090_q8_vs_uncensored_speed.json`](results/rtx5090_q8_vs_uncensored_speed.json), [`results/rtx5090_q8_vs_uncensored_coding.json`](results/rtx5090_q8_vs_uncensored_coding.json)).
 
 ![Base Q8_0 vs Uncensored Q8_0](charts/q8_vs_uncensored.svg)
 
-| Model | Load | Warm Decode | MTP | Prefill (5.5K) | Coding Score | Total Tokens | Total Wall Time |
+| Model | Load | Warm Decode | MTP | Prefill (5.5K) | Coding Score | Total Tokens | Total Wall Time | Code Lines |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `ggml-org Q8_0` (Base) | **10.8s** | **147.9 t/s** | 63.0% | **1,415 t/s** | **32 / 32 (100%)** | **24,017** | **192.8s** | 658 |
+| `AtomicChat Q8_0` (Uncensored) | 13.5s | 145.8 t/s | **66.1%** | 1,413 t/s | **32 / 32 (100%)** | 30,853 (+28.5%) | 237.8s (+23.3%) | 801 |
+
+*Note: `expr_eval` was run with `max_tokens: 20480` after upgrading the anti-`eval`/`ast` check in `bench_coding.py` from regex matching to Python `ast.parse` so comments and docstrings never trigger false positives.*
+
+---
+
+## 4. Long-Context Scaling & Multi-Needle Retrieval (`8K → 116K`)
+
+Evaluates prefill throughput, TTFT, decode speed, MTP acceptance, and retrieval accuracy across a synthetic TypeScript monorepo dump at **8,177**, **33,682**, **67,471**, and **116,057** prompt tokens (`cache_prompt: false`, `q8_0` KV cache, `seed: 42`, [`bench_context.py`](bench_context.py), [`results/rtx5090_context.json`](results/rtx5090_context.json)).
+
+Each tier embeds **3 independent needles** at **~18% (early)**, **~52% (middle)**, and **~86% (late)** depth — including a subtle inverted comparison bug (`latencyMs < MAX_LATENCY_MS`) in the middle zone — and requires a single strict JSON object containing all extracted values and bug diagnosis.
+
+![Long-context scaling benchmark](charts/long_context.svg)
+
+| Model | Prompt Tokens | Prefill | TTFT | Decode | MTP | Needles (E / M / L) | Output |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| `ggml-org Q8_0` (Base) | **10.8s** | **147.9 t/s** | 63.0% | **1,415 t/s** | **32 / 32 (100%)** | **24,017** | **192.8s** |
-| `AtomicChat Q8_0` (Uncensored) | 13.5s | 145.8 t/s | **66.1%** | 1,413 t/s | **32 / 32 (100%)** | 30,853 (+28.5%) | 237.8s (+23.3%) |
+| `ggml-org Q8_0` (Base) | 8,177 *(cold)* | 593.0 t/s | 13.8s | 74.0 t/s | 79.1% | **3 / 3** (Y / Y / Y) | 174 tok |
+| `ggml-org Q8_0` (Base) | 33,682 | 2,074.7 t/s | 16.2s | **127.0 t/s** | 77.7% | **3 / 3** (Y / Y / Y) | 236 tok |
+| `ggml-org Q8_0` (Base) | 67,471 | **2,156.8 t/s** | 31.3s | 119.4 t/s | 69.6% | **3 / 3** (Y / Y / Y) | 178 tok |
+| `ggml-org Q8_0` (Base) | 116,057 | 2,125.3 t/s | 54.6s | 109.8 t/s | 74.4% | **3 / 3** (Y / Y / Y) | 210 tok |
+| `AtomicChat Q8_0` (Uncensored) | 8,177 *(cold)* | 586.6 t/s | 13.9s | 73.9 t/s | **79.5%** | **3 / 3** (Y / Y / Y) | 172 tok |
+| `AtomicChat Q8_0` (Uncensored) | 33,682 | 2,074.8 t/s | 16.2s | 126.4 t/s | 78.1% | **3 / 3** (Y / Y / Y) | 164 tok |
+| `AtomicChat Q8_0` (Uncensored) | 67,471 | 2,131.8 t/s | 31.6s | 118.6 t/s | 74.4% | **3 / 3** (Y / Y / Y) | 195 tok |
+| `AtomicChat Q8_0` (Uncensored) | 116,057 | 2,120.9 t/s | 54.7s | **111.7 t/s** | 74.1% | **3 / 3** (Y / Y / Y) | 217 tok |
 
-*Note: `expr_eval` was re-run with `max_tokens: 20480` after upgrading the anti-`eval`/`ast` check in `bench_coding.py` from regex matching to Python `ast.parse` so comments and docstrings do not trigger false positives.*
+- **12 / 12 needles (100%) on both models:** zero "lost in the middle" degradation even at `116,057` tokens with `q8_0` KV quantization.
+- **Nearly flat scaling past warmup:** once the 20 GB GPU MoE cache warms after the initial 8K request, prefill stays flat at **`2,075–2,157 t/s`** all the way to `116K` (54.6s TTFT for 116K tokens), and decode drops only ~13% (`127 → 110–112 t/s`) across nearly 4× context length.
 
-### Key Takeaways
+---
 
-- **Dynamic GPU MoE Cache (`--cpu-moe --moe-cache-mib 20480`) beats static layer splitting (`-ncmoe`):** on `Q8_0`, switching from static `-ncmoe 20` + 3.5 GB cache (`52 t/s`) to full `--cpu-moe` + 20 GB cache jumped sustained decode to **132.8–147.9 t/s** (2.5× faster), while keeping full 8-bit weights usable on a 32 GB GPU.
+## 5. Agentic Tool-Calling & Multi-Turn Debugging (4 Flows, 12 Checks)
+
+Tests native `llama.cpp` Jinja OpenAI `/v1/chat/completions` `tools` support across four realistic coding-agent workflows ([`bench_agentic.py`](bench_agentic.py), [`results/rtx5090_agentic.json`](results/rtx5090_agentic.json)):
+
+1. **`parallel_lookup` (3 checks):** Emit 4 strictly typed parallel tool calls (`int`, `bool`, `enum`) in turn 1 and diagnose the regressed service + commit SHA from tool outputs.
+2. **`bugfix_loop` (4 checks):** Multi-turn workspace loop (`list_files`, `read_file`, exact-match `edit_file`, real `unittest` execution via `run_tests`) fixing two interacting bugs in a 3-file Python package (`rates.py` `ROUND_HALF_UP` truncation + `ledger.py` stale cache invalidation) without touching `test_ledger.py`.
+3. **`error_recovery` (3 checks):** Obey `read_only=true` and `max_rows<=50`, recover cleanly from a simulated SQL unknown-column error (`created_at` → `issued_ts`) via `describe_table`, and report the exact aggregate sum (`5845.75`).
+4. **`tool_boundary` (2 checks):** Call only `read_config(env="staging")`, refuse to fabricate `prod` calls or undeclared tools, and accurately report staging values.
+
+![Agentic tool-calling benchmark](charts/agentic_tools.svg)
+
+| Model | `parallel_lookup` | `bugfix_loop` | `error_recovery` | `tool_boundary` | Total Score | Schema Errors | Total Tokens | Total Wall |
+|---|---|---|---|---|---:|---:|---:|---:|
+| `ggml-org Q8_0` (Base) | **3/3** (17.0s, 622t) | **4/4** (5 turns, 12.0s, 723t) | **3/3** (5.5s, 398t) | **2/2** (2.4s, 123t) | **12 / 12 (100%)** | **0** | 1,866 | 36.9s |
+| `AtomicChat Q8_0` (Uncensored) | **3/3** (17.9s, 688t) | **4/4** (6 turns, 10.3s, 530t) | **3/3** (5.9s, 462t) | **2/2** (2.4s, 117t) | **12 / 12 (100%)** | **0** | **1,797** | **36.5s** |
+
+---
+
+## Key Takeaways
+
 - **Quantization shows up on long-horizon coding:** on `expr_eval`, only `Q8_0` cleanly terminated its reasoning (14,212 tokens, 367-line parser, 14/14 passing on the first try), while `Q6_K` and `UD-Q4_K_XL` overthought past 16,384 tokens, and `UD-Q4_K_XL` introduced a variable typo (`pop_`) on `intervals`.
-- **Abliteration did not hurt coding accuracy:** `AtomicChat Q8_0 Uncensored` matched the base `Q8_0` model at **32 / 32 (100%)** with virtually identical tok/s (`145.8` vs `147.9 t/s`). Its main trade-off is **+28.5% more verbose reasoning** (most visible on `async_pool`: 9,114 vs 5,089 tokens), making wall-clock completion ~23% slower.
+- **Abliteration preserved coding, 116K retrieval, and tool-calling:** `AtomicChat Q8_0 Uncensored` matched `ggml-org Q8_0` at **32/32 coding**, **12/12 long-context needles (up to 116K)**, and **12/12 agentic tool-calling checks with 0 schema errors**. Its only trade-off was +28.5% more verbose reasoning on heavy single-shot coding (`expr_eval` / `async_pool`), while actually finishing slightly faster on multi-turn tool-use (`bugfix_loop`: 10.3s vs 12.0s).
+- **MoE cache warmup dominates first-turn latency:** the first request after loading a model incurs cold expert streaming (`~590 t/s` prefill, `~74 t/s` decode); every subsequent request runs at **`2,100+ t/s` prefill** and **`110–148 t/s` decode** even past 100K context.
+
+---
 
 ## Usage
 
@@ -61,31 +124,36 @@ Requires Python 3.10+ (stdlib only — no `pip install` needed) and a running `l
 
 ```bash
 # 1. Start llama.cpp router
-llama serve --host 127.0.0.1 --port 9931 --models-preset models.user.ini
+llama serve --host 127.0.0.1 --port 9931 --models-max 1 --models-preset models.user.ini
 
-# 2. Run speed benchmark
+# 2. Speed benchmark (cold/warm decode + MTP + 5.5K prefill)
 python3 bench_speed.py \
   --base-url http://127.0.0.1:9931 \
-  --models \
-    ggml-org/Qwen4-35B-A3B-GGUF:Q8_0 \
-    ggml-org/Qwen4-35B-A3B-GGUF:Q6_K \
-    unsloth/Qwen4-35B-A3B-GGUF:Q4_K_XL \
+  --models ggml-org/Qwen4-35B-A3B-GGUF:Q8_0 AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF:Q8_0 \
   --out results/speed_results.json
 
-# 3. Run isolated 32-test coding benchmark
+# 3. Isolated 32-test coding benchmark
 python3 bench_coding.py \
   --base-url http://127.0.0.1:9931 \
-  --models \
-    ggml-org/Qwen4-35B-A3B-GGUF:Q8_0 \
-    ggml-org/Qwen4-35B-A3B-GGUF:Q6_K \
-    unsloth/Qwen4-35B-A3B-GGUF:Q4_K_XL \
+  --models ggml-org/Qwen4-35B-A3B-GGUF:Q8_0 AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF:Q8_0 \
+  --max-tokens 20480 \
   --out results/coding_results.json
 
-# 4. Regenerate SVG charts
-python3 render_charts.py \
-  --speed results/speed_results.json \
-  --coding results/coding_results.json \
-  --out-dir charts
+# 4. Long-context scaling & multi-needle benchmark (8K -> 116K)
+python3 bench_context.py \
+  --base-url http://127.0.0.1:9931 \
+  --models ggml-org/Qwen4-35B-A3B-GGUF:Q8_0 AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF:Q8_0 \
+  --targets-k 8 32 64 110 \
+  --out results/context_results.json
+
+# 5. Agentic tool-calling & multi-turn debugging benchmark
+python3 bench_agentic.py \
+  --base-url http://127.0.0.1:9931 \
+  --models ggml-org/Qwen4-35B-A3B-GGUF:Q8_0 AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF:Q8_0 \
+  --out results/agentic_results.json
+
+# 6. Regenerate all SVG charts
+python3 render_charts.py --out-dir charts
 ```
 
 ## License
