@@ -1,6 +1,6 @@
 # Qwen4-35B-A3B GGUF Benchmarks (`llama.cpp` + MoE Cache)
 
-Reproducible speed, isolated coding, long-context retrieval (`8K → 116K`), and agentic tool-calling benchmarks for [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B) GGUF quantizations (`UD-Q4_K_XL`, `Q6_K`, `Q8_0`, and `AtomicChat Q8_0 Uncensored`) on a 32 GB GPU using `llama.cpp` router mode, dynamic GPU MoE expert caching (`--cpu-moe` + `--moe-cache-mib`), lazy-loaded PLE n-gram embeddings (`--lazy-mode on -ot per_layer_token_embd=CPU`), and MTP speculative decoding (`--spec-type draft-mtp`).
+Reproducible speed, isolated coding, long-context retrieval (`8K → 116K`), agentic tool-calling, and developer multimodal/vision (`mmproj-BF16`) benchmarks for [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B) GGUF quantizations (`UD-Q4_K_XL`, `Q6_K`, `Q8_0`, and `AtomicChat Q8_0 Uncensored`) on a 32 GB GPU using `llama.cpp` router mode, dynamic GPU MoE expert caching (`--cpu-moe` + `--moe-cache-mib`), lazy-loaded PLE n-gram embeddings (`--lazy-mode on -ot per_layer_token_embd=CPU`), and MTP speculative decoding (`--spec-type draft-mtp`).
 
 ## Hardware & Runtime Configuration
 
@@ -110,11 +110,38 @@ Tests native `llama.cpp` Jinja OpenAI `/v1/chat/completions` `tools` support acr
 
 ---
 
+## 6. Developer Multimodal / Vision (`mmproj-BF16`, 4 Screenshots, 16 Checks)
+
+Tests native multimodal grounding using `mmproj-Qwen4-35B-A3B-BF16.gguf` across four deterministic `920×520` developer PNG fixtures ([`fixtures/vision/`](fixtures/vision/), generated via [`generate_vision_fixtures.py`](generate_vision_fixtures.py); benchmark in [`bench_vision.py`](bench_vision.py), raw JSON in [`results/rtx5090_vision.json`](results/rtx5090_vision.json)):
+
+1. **`terminal_ocr` (4 checks):** Exact OCR on a dark pytest traceback ([`01_terminal_stacktrace.png`](fixtures/vision/01_terminal_stacktrace.png)) — deepest failing source file & line (`src/payments/settlement.py:248`), function (`reconcile_batch`), `ledger_id=TX-90418-EUR`, and summary counts (`3 failed, 19 passed`).
+2. **`dashboard_chart` (4 checks):** Quantitative chart & KPI reading ([`02_metrics_dashboard.png`](fixtures/vision/02_metrics_dashboard.png)) — `62.4%` error budget, spike weekday (`Thu`), peak value (`486 ms`), and visual arithmetic (`Thu - Mon = 374 ms`).
+3. **`ui_defects` (4 checks):** Pure pixel defect diagnosis on a billing modal with zero text hints ([`03_ui_layout_defects.png`](fixtures/vision/03_ui_layout_defects.png)) — overlapping `SAVE 20%` pill over `Enterprise`, right-clipped `Confirm Subscription Upgrade` CTA button, vertically dropped `Cancel` button, and `$149/mo` price grounding.
+4. **`arch_topology` (4 checks):** Spatial directed-arrow tracing on a microservice diagram ([`04_architecture_diagram.png`](fixtures/vision/04_architecture_diagram.png)) — port `8443`, `3 retries`, timeout route to `DLQ-07`, and exact `5` directed hops from `Client` to `Read Replica`.
+
+![Developer vision benchmark](charts/vision_benchmark.svg)
+
+| Model | Task | Score | Prompt Tok | Image Prefill | Decode | MTP | Output | Wall |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `ggml-org Q8_0` (Base) | `terminal_ocr` *(cold)* | **4 / 4** | 595 | 9.29s | 65.7 t/s | 82.1% | 259 tok | 13.3s |
+| `ggml-org Q8_0` (Base) | `dashboard_chart` | **4 / 4** | 589 | 1.99s | 122.0 t/s | 75.7% | 177 tok | 3.5s |
+| `ggml-org Q8_0` (Base) | `ui_defects` | **4 / 4** | 602 | 1.64s | 126.6 t/s | 65.2% | 342 tok | 4.5s |
+| `ggml-org Q8_0` (Base) | `arch_topology` | **4 / 4** | 607 | 1.60s | **137.8 t/s** | 77.6% | 671 tok | 6.7s |
+| `AtomicChat Q8_0` (Uncensored) | `terminal_ocr` *(cold)* | **4 / 4** | 595 | 9.56s | 59.0 t/s | 78.8% | 202 tok | 13.0s |
+| `AtomicChat Q8_0` (Uncensored) | `dashboard_chart` | **4 / 4** | 589 | 2.07s | 119.2 t/s | 77.5% | 279 tok | 4.5s |
+| `AtomicChat Q8_0` (Uncensored) | `ui_defects` | **4 / 4** | 602 | 1.66s | 122.2 t/s | 65.6% | 387 tok | 4.9s |
+| `AtomicChat Q8_0` (Uncensored) | `arch_topology` | **4 / 4** | 607 | **1.56s** | 136.1 t/s | 72.0% | 454 tok | **5.0s** |
+
+- **16 / 16 (100%) on both Base and Uncensored:** abliteration preserved full `mmproj-BF16` grounding across OCR, chart math, unlabelled pixel-level UI layout defects, and directed graph topology tracing.
+- **Fast warm image ingestion:** each `920×520` screenshot maps to only **~600 total prompt tokens** (image + schema prompt) and encodes + prefills in **`1.56–2.07s`** once the 20 GB MoE cache is warm (`~9.4s` on the cold first request after load), sustaining **`119–138 t/s`** decode with **`65–82%` MTP acceptance**.
+
+---
+
 ## Key Takeaways
 
 - **Quantization shows up on long-horizon coding:** on `expr_eval`, only `Q8_0` cleanly terminated its reasoning (14,212 tokens, 367-line parser, 14/14 passing on the first try), while `Q6_K` and `UD-Q4_K_XL` overthought past 16,384 tokens, and `UD-Q4_K_XL` introduced a variable typo (`pop_`) on `intervals`.
-- **Abliteration preserved coding, 116K retrieval, and tool-calling:** `AtomicChat Q8_0 Uncensored` matched `ggml-org Q8_0` at **32/32 coding**, **12/12 long-context needles (up to 116K)**, and **12/12 agentic tool-calling checks with 0 schema errors**. Its only trade-off was +28.5% more verbose reasoning on heavy single-shot coding (`expr_eval` / `async_pool`), while actually finishing slightly faster on multi-turn tool-use (`bugfix_loop`: 10.3s vs 12.0s).
-- **MoE cache warmup dominates first-turn latency:** the first request after loading a model incurs cold expert streaming (`~590 t/s` prefill, `~74 t/s` decode); every subsequent request runs at **`2,100+ t/s` prefill** and **`110–148 t/s` decode** even past 100K context.
+- **Abliteration preserved coding, 116K retrieval, tool-calling, and vision:** `AtomicChat Q8_0 Uncensored` matched `ggml-org Q8_0` at **32/32 coding**, **12/12 long-context needles (up to 116K)**, **12/12 agentic tool-calling checks (0 schema errors)**, and **16/16 multimodal vision checks**. Its only trade-off was +28.5% more verbose reasoning on heavy single-shot coding (`expr_eval` / `async_pool`), while actually finishing slightly faster on multi-turn tool-use (`36.5s` vs `36.9s`) and vision (`27.4s` vs `28.0s`).
+- **MoE cache warmup dominates first-turn latency:** the first request after loading a model incurs cold expert streaming (`~590 t/s` text prefill, `~9.4s` cold image prefill, `~60–74 t/s` decode); every subsequent request runs at **`2,100+ t/s` text prefill**, **`1.6–2.0s` image TTFT**, and **`110–148 t/s` decode** even past 100K context.
 
 ---
 
@@ -152,7 +179,13 @@ python3 bench_agentic.py \
   --models ggml-org/Qwen4-35B-A3B-GGUF:Q8_0 AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF:Q8_0 \
   --out results/agentic_results.json
 
-# 6. Regenerate all SVG charts
+# 6. Developer multimodal / vision benchmark (mmproj-BF16, 4 screenshots)
+python3 bench_vision.py \
+  --base-url http://127.0.0.1:9931 \
+  --models ggml-org/Qwen4-35B-A3B-GGUF:Q8_0 AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF:Q8_0 \
+  --out results/vision_results.json
+
+# 7. Regenerate all SVG charts
 python3 render_charts.py --out-dir charts
 ```
 

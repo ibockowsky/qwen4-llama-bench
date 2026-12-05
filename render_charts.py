@@ -538,6 +538,103 @@ def render_agentic_svg(data: dict[str, Any], out_path: Path) -> None:
     out_path.write_text("\n".join(parts) + "\n", encoding="utf-8")
 
 
+def render_vision_svg(data: dict[str, Any], out_path: Path) -> None:
+    rows = data.get("results", [])
+    if not rows:
+        return
+    subtitle = data.get(
+        "hardware",
+        "RTX 5090 32 GB · Ryzen 9 9950X3D · 64 GB DDR5-6000 · llama.cpp b12970",
+    )
+    mmproj = data.get("mmproj", "mmproj-Qwen4-35B-A3B-BF16.gguf")
+    res = data.get("image_resolution", "920x520")
+    task_order = [
+        ("terminal_ocr", "Terminal stacktrace OCR (cold first image)"),
+        ("dashboard_chart", "Metrics KPI + bar chart spike & arithmetic"),
+        ("ui_defects", "Unlabelled overlap, clip & alignment defects"),
+        ("arch_topology", "Directed arrow tracing, ports & hop count"),
+    ]
+    width = 880
+    pad = 24
+    header_h = 72
+    row_h = 62
+    card_h = header_h + len(task_order) * row_h + 20
+    height = pad * 2 + card_h + 34
+
+    max_wall = max(
+        (float(r.get("tasks", {}).get(k, {}).get("wall_s", 0)) for r in rows for k, _ in task_order),
+        default=1.0,
+    ) or 1.0
+
+    parts: list[str] = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
+        "<style>",
+        "  .bg { fill: #0d1117; }",
+        "  .card { fill: #161b22; stroke: #30363d; stroke-width: 1; }",
+        "  .track { fill: #21262d; }",
+        "  .title { fill: #f0f6fc; font: 600 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }",
+        "  .sub { fill: #8b949e; font: 400 11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }",
+        "  .lbl { fill: #e6edf3; font: 600 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; }",
+        "  .val { fill: #f0f6fc; font: 600 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; }",
+        "  .note { fill: #8b949e; font: 400 11px ui-monospace, SFMono-Regular, Menlo, monospace; }",
+        "  .chip-ok { fill: #0f291e; stroke: #22c55e; stroke-width: 1; }",
+        "  .chip-ok-t { fill: #4ade80; font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; }",
+        "  .foot { fill: #8b949e; font: 400 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }",
+        "</style>",
+        f'<rect class="bg" width="{width}" height="{height}" rx="12" />',
+        f'<rect class="card" x="{pad}" y="{pad}" width="{width - pad * 2}" height="{card_h}" rx="10" />',
+        f'<text class="title" x="{pad + 20}" y="{pad + 28}">Developer Vision Benchmark ({html.escape(res)} PNG · 4 Tasks, 16 Checks)</text>',
+        f'<text class="sub" x="{pad + 20}" y="{pad + 46}">{html.escape(mmproj)} · ~600 prompt tokens/image · wall time, image TTFT &amp; decode t/s</text>',
+    ]
+
+    badge_txt = f"Both {rows[0].get('total_passed', 0)}/{rows[0].get('total_checks', 16)} (100%)"
+    bw = 166
+    parts.append(f'<rect class="chip-ok" x="{width - pad - 20 - bw}" y="{pad + 14}" width="{bw}" height="22" rx="11" />')
+    parts.append(f'<text class="chip-ok-t" x="{width - pad - 20 - bw / 2:.1f}" y="{pad + 29}" text-anchor="middle">{html.escape(badge_txt)}</text>')
+
+    colors = ["#22c55e", "#a78bfa", "#38bdf8"]
+    lx = pad + 20
+    ly = pad + 64
+    for idx, row in enumerate(rows):
+        lbl = f"{short_label(row['model'])} ({row.get('total_wall_s', 0):.1f}s · {row.get('total_decode_tokens', 0):,} tok)"
+        parts.append(f'<circle cx="{lx + 5}" cy="{ly - 4}" r="4" fill="{colors[idx % len(colors)]}" />')
+        parts.append(f'<text class="note" x="{lx + 14}" y="{ly}">{html.escape(lbl)}</text>')
+        lx += len(lbl) * 6.8 + 28
+
+    bar_x = pad + 20
+    bar_w = width - pad * 2 - 285
+    val_x = width - pad - 20
+
+    for t_idx, (key, desc) in enumerate(task_order):
+        ry = pad + header_h + t_idx * row_h
+        t0 = rows[0].get("tasks", {}).get(key, {})
+        parts.append(f'<text class="lbl" x="{bar_x}" y="{ry + 16}">{html.escape(key)}</text>')
+        parts.append(f'<text class="note" x="{bar_x + 135}" y="{ry + 16}">{html.escape(desc)}</text>')
+        parts.append(
+            f'<text class="chip-ok-t" x="{val_x}" y="{ry + 16}" text-anchor="end">'
+            f'{t0.get("passed", 0)}/{t0.get("total", 0)} PASS</text>'
+        )
+
+        for r_idx, row in enumerate(rows):
+            tk = row.get("tasks", {}).get(key, {})
+            wall = float(tk.get("wall_s", 0.0))
+            pf = float(tk.get("prefill_s", 0.0))
+            tps = float(tk.get("decode_tps", 0.0))
+            fw = max(10.0, (wall / max_wall) * bar_w)
+            by = ry + 25 + r_idx * 15
+            parts.append(f'<rect class="track" x="{bar_x}" y="{by}" width="{bar_w}" height="10" rx="5" />')
+            parts.append(f'<rect fill="{colors[r_idx % len(colors)]}" x="{bar_x}" y="{by}" width="{fw:.1f}" height="10" rx="5" />')
+            parts.append(
+                f'<text class="val" x="{val_x}" y="{by + 9}" text-anchor="end">'
+                f'{wall:4.1f}s (img {pf:4.2f}s) · {tps:5.1f} t/s</text>'
+            )
+
+    parts.append(f'<text class="foot" x="{pad}" y="{height - 14}">{html.escape(subtitle)}</text>')
+    parts.append("</svg>")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text("\n".join(parts) + "\n", encoding="utf-8")
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Render SVG charts from benchmark JSON files.")
     parser.add_argument("--speed", default="results/rtx5090_speed.json", help="Speed benchmark JSON path")
@@ -554,6 +651,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--context", default="results/rtx5090_context.json", help="Long-context JSON path")
     parser.add_argument("--agentic", default="results/rtx5090_agentic.json", help="Agentic tool-calling JSON path")
+    parser.add_argument("--vision", default="results/rtx5090_vision.json", help="Multimodal vision JSON path")
     parser.add_argument("--out-dir", default="charts", help="Output directory for generated SVGs")
     return parser.parse_args()
 
@@ -567,6 +665,7 @@ def main() -> int:
     q8_coding_path = Path(args.q8_vs_uncensored_coding)
     context_path = Path(args.context)
     agentic_path = Path(args.agentic)
+    vision_path = Path(args.vision)
 
     if speed_path.exists():
         render_speed_svg(json.loads(speed_path.read_text(encoding="utf-8")), out_dir / "speed_comparison.svg")
@@ -587,6 +686,9 @@ def main() -> int:
     if agentic_path.exists():
         render_agentic_svg(json.loads(agentic_path.read_text(encoding="utf-8")), out_dir / "agentic_tools.svg")
         print(f"Generated {out_dir / 'agentic_tools.svg'}")
+    if vision_path.exists():
+        render_vision_svg(json.loads(vision_path.read_text(encoding="utf-8")), out_dir / "vision_benchmark.svg")
+        print(f"Generated {out_dir / 'vision_benchmark.svg'}")
     return 0
 
 
