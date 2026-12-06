@@ -1,0 +1,126 @@
+{
+  "hardware": "RTX 5090 32 GB \u00b7 Ryzen 9 9950X3D \u00b7 64 GB DDR5-6000 \u00b7 llama.cpp b12970",
+  "dataset": "terminal-bench-sample@2.0",
+  "harness": "harbor 0.28.0 \u00b7 terminus-2",
+  "model": "ggml-org/Qwen4-35B-A3B-GGUF:Q8_0",
+  "config": "cpu-moe + 20 GB GPU cache \u00b7 MTP n-max=2 \u00b7 ctx=131072 (q8_0 KV) \u00b7 agent-timeout-multiplier=1.5 \u00b7 n-concurrent=2",
+  "passed": 5,
+  "total": 10,
+  "pass_rate_pct": 50.0,
+  "total_input_tokens": 2772690,
+  "total_cache_tokens": 2555965,
+  "prompt_cache_hit_pct": 92.2,
+  "total_output_tokens": 359186,
+  "tasks": [
+    {
+      "task": "configure-git-webserver",
+      "passed": true,
+      "reward": 1.0,
+      "exception": null,
+      "steps": 22,
+      "duration_s": 921.1,
+      "input_tokens": 239653,
+      "cache_tokens": 215301,
+      "output_tokens": 47047
+    },
+    {
+      "task": "fix-code-vulnerability",
+      "passed": true,
+      "reward": 1.0,
+      "exception": null,
+      "steps": 16,
+      "duration_s": 244.7,
+      "input_tokens": 117760,
+      "cache_tokens": 104218,
+      "output_tokens": 9433
+    },
+    {
+      "task": "log-summary-date-ranges",
+      "passed": true,
+      "reward": 1.0,
+      "exception": null,
+      "steps": 13,
+      "duration_s": 248.8,
+      "input_tokens": 99288,
+      "cache_tokens": 86758,
+      "output_tokens": 6316
+    },
+    {
+      "task": "regex-log",
+      "passed": true,
+      "reward": 1.0,
+      "exception": null,
+      "steps": 8,
+      "duration_s": 950.7,
+      "input_tokens": 127342,
+      "cache_tokens": 94220,
+      "output_tokens": 61902
+    },
+    {
+      "task": "sqlite-with-gcov",
+      "passed": true,
+      "reward": 1.0,
+      "exception": null,
+      "steps": 16,
+      "duration_s": 591.3,
+      "input_tokens": 93651,
+      "cache_tokens": 81792,
+      "output_tokens": 10856
+    },
+    {
+      "task": "polyglot-c-py",
+      "passed": false,
+      "reward": 0.0,
+      "exception": null,
+      "steps": 12,
+      "duration_s": 483.2,
+      "input_tokens": 69355,
+      "cache_tokens": 58347,
+      "output_tokens": 24625
+    },
+    {
+      "task": "build-cython-ext",
+      "passed": false,
+      "reward": 0.0,
+      "exception": "AgentTimeoutError",
+      "steps": 38,
+      "duration_s": 1350.0,
+      "input_tokens": 790606,
+      "cache_tokens": 753495,
+      "output_tokens": 25381
+    },
+    {
+      "task": "chess-best-move",
+      "passed": false,
+      "reward": 0.0,
+      "exception": "AgentTimeoutError",
+      "steps": 44,
+      "duration_s": 1350.0,
+      "input_tokens": 1097099,
+      "cache_tokens": 1048098,
+      "output_tokens": 67581
+    },
+    {
+      "task": "qemu-alpine-ssh",
+      "passed": false,
+      "reward": 0.0,
+      "exception": "RuntimeError",
+      "steps": 5,
+      "duration_s": 112.9,
+      "input_tokens": 9138,
+      "cache_tokens": 6392,
+      "output_tokens": 12749
+    },
+    {
+      "task": "qemu-startup",
+      "passed": false,
+      "reward": 0.0,
+      "exception": "AgentTimeoutError",
+      "steps": 12,
+      "duration_s": 1350.0,
+      "input_tokens": 128798,
+      "cache_tokens": 107344,
+      "output_tokens": 93296
+    }
+  ]
+}

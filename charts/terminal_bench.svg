@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="526" viewBox="0 0 880 526">
+<style>
+  .bg { fill: #0d1117; }
+  .card { fill: #161b22; stroke: #30363d; stroke-width: 1; }
+  .track { fill: #21262d; }
+  .title { fill: #f0f6fc; font: 600 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+  .sub { fill: #8b949e; font: 400 11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+  .lbl { fill: #e6edf3; font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .val { fill: #c9d1d9; font: 500 11px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .note { fill: #8b949e; font: 400 11px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .chip-ok { fill: #0f291e; stroke: #22c55e; stroke-width: 1; }
+  .chip-ok-t { fill: #4ade80; font: 700 11px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .chip-warn { fill: #2b1e0a; stroke: #f59e0b; stroke-width: 1; }
+  .chip-warn-t { fill: #fbbf24; font: 700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .chip-bad { fill: #2c1215; stroke: #f85149; stroke-width: 1; }
+  .chip-bad-t { fill: #ff7b72; font: 700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .foot { fill: #8b949e; font: 400 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+</style>
+<rect class="bg" width="880" height="526" rx="12" />
+<rect class="card" x="24" y="24" width="832" height="446" rx="10" />
+<text class="title" x="44" y="52">Official Terminal-Bench 2.0 Pilot (terminal-bench-sample@2.0)</text>
+<text class="sub" x="44" y="71">ggml-org Q8_0 (Base) · harbor 0.28.0 · terminus-2 · real Docker containers ($0 API cost)</text>
+<rect class="chip-ok" x="700" y="38" width="136" height="24" rx="12" />
+<text class="chip-ok-t" x="768.0" y="54" text-anchor="middle">5/10 PASS (50%)</text>
+<text class="lbl" x="44" y="114">configure-git-webserver</text>
+<rect class="track" x="269" y="105" width="270" height="11" rx="5.5" />
+<rect fill="#22c55e" x="269" y="105" width="184.2" height="11" rx="5.5" />
+<rect class="chip-ok" x="557" y="100" width="66" height="20" rx="6" />
+<text class="chip-ok-t" x="590" y="114" text-anchor="middle">PASS</text>
+<text class="val" x="836" y="114" text-anchor="end">22 steps · 15.4m · 47.0k tok</text>
+<text class="lbl" x="44" y="148">fix-code-vulnerability</text>
+<rect class="track" x="269" y="139" width="270" height="11" rx="5.5" />
+<rect fill="#22c55e" x="269" y="139" width="48.9" height="11" rx="5.5" />
+<rect class="chip-ok" x="557" y="134" width="66" height="20" rx="6" />
+<text class="chip-ok-t" x="590" y="148" text-anchor="middle">PASS</text>
+<text class="val" x="836" y="148" text-anchor="end">16 steps ·  4.1m ·  9.4k tok</text>
+<text class="lbl" x="44" y="182">log-summary-date-ranges</text>
+<rect class="track" x="269" y="173" width="270" height="11" rx="5.5" />
+<rect fill="#22c55e" x="269" y="173" width="49.8" height="11" rx="5.5" />
+<rect class="chip-ok" x="557" y="168" width="66" height="20" rx="6" />
+<text class="chip-ok-t" x="590" y="182" text-anchor="middle">PASS</text>
+<text class="val" x="836" y="182" text-anchor="end">13 steps ·  4.1m ·  6.3k tok</text>
+<text class="lbl" x="44" y="216">regex-log</text>
+<rect class="track" x="269" y="207" width="270" height="11" rx="5.5" />
+<rect fill="#22c55e" x="269" y="207" width="190.1" height="11" rx="5.5" />
+<rect class="chip-ok" x="557" y="202" width="66" height="20" rx="6" />
+<text class="chip-ok-t" x="590" y="216" text-anchor="middle">PASS</text>
+<text class="val" x="836" y="216" text-anchor="end"> 8 steps · 15.8m · 61.9k tok</text>
+<text class="lbl" x="44" y="250">sqlite-with-gcov</text>
+<rect class="track" x="269" y="241" width="270" height="11" rx="5.5" />
+<rect fill="#22c55e" x="269" y="241" width="118.3" height="11" rx="5.5" />
+<rect class="chip-ok" x="557" y="236" width="66" height="20" rx="6" />
+<text class="chip-ok-t" x="590" y="250" text-anchor="middle">PASS</text>
+<text class="val" x="836" y="250" text-anchor="end">16 steps ·  9.9m · 10.9k tok</text>
+<text class="lbl" x="44" y="284">polyglot-c-py</text>
+<rect class="track" x="269" y="275" width="270" height="11" rx="5.5" />
+<rect fill="#f85149" x="269" y="275" width="96.6" height="11" rx="5.5" />
+<rect class="chip-bad" x="557" y="270" width="66" height="20" rx="6" />
+<text class="chip-bad-t" x="590" y="284" text-anchor="middle">FAIL</text>
+<text class="val" x="836" y="284" text-anchor="end">12 steps ·  8.1m · 24.6k tok</text>
+<text class="lbl" x="44" y="318">build-cython-ext</text>
+<rect class="track" x="269" y="309" width="270" height="11" rx="5.5" />
+<rect fill="#f59e0b" x="269" y="309" width="270.0" height="11" rx="5.5" />
+<rect class="chip-warn" x="557" y="304" width="66" height="20" rx="6" />
+<text class="chip-warn-t" x="590" y="318" text-anchor="middle">TIMEOUT</text>
+<text class="val" x="836" y="318" text-anchor="end">38 steps · 22.5m · 25.4k tok</text>
+<text class="lbl" x="44" y="352">chess-best-move</text>
+<rect class="track" x="269" y="343" width="270" height="11" rx="5.5" />
+<rect fill="#f59e0b" x="269" y="343" width="270.0" height="11" rx="5.5" />
+<rect class="chip-warn" x="557" y="338" width="66" height="20" rx="6" />
+<text class="chip-warn-t" x="590" y="352" text-anchor="middle">TIMEOUT</text>
+<text class="val" x="836" y="352" text-anchor="end">44 steps · 22.5m · 67.6k tok</text>
+<text class="lbl" x="44" y="386">qemu-alpine-ssh</text>
+<rect class="track" x="269" y="377" width="270" height="11" rx="5.5" />
+<rect fill="#f85149" x="269" y="377" width="22.6" height="11" rx="5.5" />
+<rect class="chip-bad" x="557" y="372" width="66" height="20" rx="6" />
+<text class="chip-bad-t" x="590" y="386" text-anchor="middle">ENV ERR</text>
+<text class="val" x="836" y="386" text-anchor="end"> 5 steps ·  1.9m · 12.7k tok</text>
+<text class="lbl" x="44" y="420">qemu-startup</text>
+<rect class="track" x="269" y="411" width="270" height="11" rx="5.5" />
+<rect fill="#f59e0b" x="269" y="411" width="270.0" height="11" rx="5.5" />
+<rect class="chip-warn" x="557" y="406" width="66" height="20" rx="6" />
+<text class="chip-warn-t" x="590" y="420" text-anchor="middle">TIMEOUT</text>
+<text class="val" x="836" y="420" text-anchor="end">12 steps · 22.5m · 93.3k tok</text>
+<text class="note" x="44" y="454">Total: 2.77M input tok (92.2% prompt cache hit) · 359.2k output tok · 5/6 (83.3%) on non-timeout/non-crash trials</text>
+<text class="foot" x="24" y="512">RTX 5090 32 GB · Ryzen 9 9950X3D · 64 GB DDR5-6000 · llama.cpp b12970</text>
+</svg>

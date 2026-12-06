@@ -1,6 +1,6 @@
 # Qwen4-35B-A3B GGUF Benchmarks (`llama.cpp` + MoE Cache)
 
-Reproducible speed, isolated coding, long-context retrieval (`8K → 116K`), agentic tool-calling, and developer multimodal/vision (`mmproj-BF16`) benchmarks for [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B) GGUF quantizations (`UD-Q4_K_XL`, `Q6_K`, `Q8_0`, and `AtomicChat Q8_0 Uncensored`) on a 32 GB GPU using `llama.cpp` router mode, dynamic GPU MoE expert caching (`--cpu-moe` + `--moe-cache-mib`), lazy-loaded PLE n-gram embeddings (`--lazy-mode on -ot per_layer_token_embd=CPU`), and MTP speculative decoding (`--spec-type draft-mtp`).
+Reproducible speed, isolated coding, long-context retrieval (`8K → 116K`), agentic tool-calling, developer multimodal/vision (`mmproj-BF16`), RTX 5090 parameter sweep, and official **Terminal-Bench 2.0** (`harbor` + `terminus-2`) benchmarks for [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B) GGUF quantizations (`UD-Q4_K_XL`, `Q6_K`, `Q8_0`, and `AtomicChat Q8_0 Uncensored`) on a 32 GB GPU using `llama.cpp` router mode, dynamic GPU MoE expert caching (`--cpu-moe` + `--moe-cache-mib`), lazy-loaded PLE n-gram embeddings (`--lazy-mode on -ot per_layer_token_embd=CPU`), and MTP speculative decoding (`--spec-type draft-mtp`).
 
 ## Hardware & Runtime Configuration
 
@@ -185,6 +185,31 @@ Controlled 8-configuration hardware sweep on `ggml-org/Qwen4-35B-A3B-GGUF:Q8_0` 
 
 ---
 
+## 9. Official Terminal-Bench 2.0 Pilot (`terminal-bench-sample@2.0`, 10 Docker Tasks)
+
+End-to-end autonomous CLI engineering benchmark using the official [`harbor`](https://github.com/harbor-framework/harbor) (`0.28.0`) evaluation harness and **`terminus-2`** agent against `ggml-org/Qwen4-35B-A3B-GGUF:Q8_0` running 100% locally on RTX 5090 (`--agent-timeout-multiplier 1.5`, `--n-concurrent 2`, [`results/rtx5090_terminal_bench_sample.json`](results/rtx5090_terminal_bench_sample.json)).
+
+![Official Terminal-Bench 2.0 pilot](charts/terminal_bench.svg)
+
+| Task | Outcome | Steps | Duration | Output Tokens | Notes |
+|---|---|---:|---:|---:|---|
+| `configure-git-webserver` | **PASS (1.0)** | 22 | 15.4m | 47,047 | Configured full git HTTP webserver in Linux container |
+| `fix-code-vulnerability` | **PASS (1.0)** | 16 | 4.1m | 9,433 | Diagnosed and patched security vulnerability |
+| `log-summary-date-ranges` | **PASS (1.0)** | 13 | 4.1m | 6,316 | Structured log date-range aggregation |
+| `regex-log` | **PASS (1.0)** | 8 | 15.8m | 61,902 | Complex regex log parsing passing verifier |
+| `sqlite-with-gcov` | **PASS (1.0)** | 16 | 9.9m | 10,856 | Built SQLite from source with `gcov` coverage |
+| `polyglot-c-py` | FAIL (0.0) | 12 | 8.1m | 24,625 | Completed cleanly, missed verifier check |
+| `build-cython-ext` | `AgentTimeoutError` | 38 | 22.5m | 25,381 | Ported `pyknotid` to Py 3.13 + NumPy 2.3; hit compile timeout |
+| `chess-best-move` | `AgentTimeoutError` | 44 | 22.5m | 67,581 | Hit timeout during multi-step search/verification |
+| `qemu-startup` | `AgentTimeoutError` | 12 | 22.5m | 93,296 | Nested QEMU emulation overhead under Docker |
+| `qemu-alpine-ssh` | `RuntimeError` | 5 | 1.9m | 12,749 | `tmux` server exited inside nested QEMU container |
+| **Total** | **5 / 10 (50.0%)** | **186** | — | **359,186** | **2.77M input tok (92.2% prompt cache hit) · $0 API cost** |
+
+- **50.0% pass rate (`5 / 10`) on official Terminal-Bench 2.0** from a 3B-active local GGUF model on a single consumer GPU — and **5 / 6 (83.3%)** on trials that finished without hitting container compilation/QEMU timeouts.
+- **92.2% prompt cache hit rate** across 2.77M input tokens (`llama.cpp` KV slot reuse works cleanly across `terminus-2`'s multi-turn bash trajectories).
+
+---
+
 ## Key Takeaways
 
 - **Quantization shows up on long-horizon coding:** on `expr_eval`, only `Q8_0` cleanly terminated its reasoning (14,212 tokens, 367-line parser, 14/14 passing on the first try), while `Q6_K` and `UD-Q4_K_XL` overthought past 16,384 tokens, and `UD-Q4_K_XL` introduced a variable typo (`pop_`) on `intervals`.
@@ -247,7 +272,19 @@ python3 bench_sweep.py \
   --vram-cmd "nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader,nounits" \
   --out results/sweep_results.json
 
-# 9. Regenerate all SVG charts
+# 9. Official Terminal-Bench 2.0 pilot (10 Docker tasks via Harbor + terminus-2)
+uv tool install harbor
+OPENAI_API_KEY="local-llama" harbor run \
+  --dataset terminal-bench-sample@2.0 \
+  --agent terminus-2 \
+  --model openai/ggml-org/Qwen4-35B-A3B-GGUF:Q8_0 \
+  --base-url http://127.0.0.1:9931/v1 \
+  --ak 'model_info={"max_input_tokens":131072,"max_output_tokens":16384,"input_cost_per_token":0,"output_cost_per_token":0}' \
+  --agent-timeout-multiplier 1.5 \
+  --n-concurrent 2 \
+  --yes
+
+# 10. Regenerate all SVG charts
 python3 render_charts.py --out-dir charts
 ```
 

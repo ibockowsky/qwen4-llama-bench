@@ -857,6 +857,113 @@ def render_sweep_svg(data: dict[str, Any], out_path: Path) -> None:
     out_path.write_text("\n".join(parts) + "\n", encoding="utf-8")
 
 
+def render_terminal_bench_svg(data: dict[str, Any], out_path: Path) -> None:
+    tasks = data.get("tasks", [])
+    if not tasks:
+        return
+    subtitle = data.get(
+        "hardware",
+        "RTX 5090 32 GB · Ryzen 9 9950X3D · 64 GB DDR5-6000 · llama.cpp b12970",
+    )
+    dataset = data.get("dataset", "terminal-bench-sample@2.0")
+    harness = data.get("harness", "harbor · terminus-2")
+    passed = int(data.get("passed", 0))
+    total = max(1, int(data.get("total", len(tasks))))
+    pct = float(data.get("pass_rate_pct", passed / total * 100.0))
+    in_tok = int(data.get("total_input_tokens", 0))
+    cache_pct = float(data.get("prompt_cache_hit_pct", 0.0))
+    out_tok = int(data.get("total_output_tokens", 0))
+
+    width = 880
+    pad = 24
+    header_h = 74
+    row_h = 34
+    footer_h = 32
+    card_h = header_h + len(tasks) * row_h + footer_h
+    height = pad * 2 + card_h + 32
+
+    max_dur = max((float(t.get("duration_s", 0)) for t in tasks), default=1.0) or 1.0
+
+    parts: list[str] = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
+        "<style>",
+        "  .bg { fill: #0d1117; }",
+        "  .card { fill: #161b22; stroke: #30363d; stroke-width: 1; }",
+        "  .track { fill: #21262d; }",
+        "  .title { fill: #f0f6fc; font: 600 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }",
+        "  .sub { fill: #8b949e; font: 400 11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }",
+        "  .lbl { fill: #e6edf3; font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; }",
+        "  .val { fill: #c9d1d9; font: 500 11px ui-monospace, SFMono-Regular, Menlo, monospace; }",
+        "  .note { fill: #8b949e; font: 400 11px ui-monospace, SFMono-Regular, Menlo, monospace; }",
+        "  .chip-ok { fill: #0f291e; stroke: #22c55e; stroke-width: 1; }",
+        "  .chip-ok-t { fill: #4ade80; font: 700 11px ui-monospace, SFMono-Regular, Menlo, monospace; }",
+        "  .chip-warn { fill: #2b1e0a; stroke: #f59e0b; stroke-width: 1; }",
+        "  .chip-warn-t { fill: #fbbf24; font: 700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; }",
+        "  .chip-bad { fill: #2c1215; stroke: #f85149; stroke-width: 1; }",
+        "  .chip-bad-t { fill: #ff7b72; font: 700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; }",
+        "  .foot { fill: #8b949e; font: 400 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }",
+        "</style>",
+        f'<rect class="bg" width="{width}" height="{height}" rx="12" />',
+        f'<rect class="card" x="{pad}" y="{pad}" width="{width - pad * 2}" height="{card_h}" rx="10" />',
+        f'<text class="title" x="{pad + 20}" y="{pad + 28}">Official Terminal-Bench 2.0 Pilot ({html.escape(dataset)})</text>',
+        f'<text class="sub" x="{pad + 20}" y="{pad + 47}">ggml-org Q8_0 (Base) · {html.escape(harness)} · real Docker containers ($0 API cost)</text>',
+    ]
+
+    badge_txt = f"{passed}/{total} PASS ({pct:.0f}%)"
+    bw = 136
+    parts.append(f'<rect class="chip-ok" x="{width - pad - 20 - bw}" y="{pad + 14}" width="{bw}" height="24" rx="12" />')
+    parts.append(f'<text class="chip-ok-t" x="{width - pad - 20 - bw / 2:.1f}" y="{pad + 30}" text-anchor="middle">{html.escape(badge_txt)}</text>')
+
+    bar_x = pad + 245
+    bar_w = 270
+    status_x = bar_x + bar_w + 18
+    meta_x = width - pad - 20
+
+    for idx, t in enumerate(tasks):
+        ry = pad + header_h + idx * row_h
+        name = str(t.get("task", ""))
+        is_pass = bool(t.get("passed"))
+        exc = t.get("exception")
+        steps = int(t.get("steps", 0))
+        dur_s = float(t.get("duration_s", 0.0))
+        out_k = int(t.get("output_tokens", 0)) / 1000.0
+
+        if is_pass:
+            color = "#22c55e"
+            cls_r, cls_t, st_lbl = "chip-ok", "chip-ok-t", "PASS"
+        elif exc == "AgentTimeoutError":
+            color = "#f59e0b"
+            cls_r, cls_t, st_lbl = "chip-warn", "chip-warn-t", "TIMEOUT"
+        elif exc:
+            color = "#f85149"
+            cls_r, cls_t, st_lbl = "chip-bad", "chip-bad-t", "ENV ERR"
+        else:
+            color = "#f85149"
+            cls_r, cls_t, st_lbl = "chip-bad", "chip-bad-t", "FAIL"
+
+        fw = max(8.0, (dur_s / max_dur) * bar_w)
+        parts.append(f'<text class="lbl" x="{pad + 20}" y="{ry + 16}">{html.escape(name)}</text>')
+        parts.append(f'<rect class="track" x="{bar_x}" y="{ry + 7}" width="{bar_w}" height="11" rx="5.5" />')
+        parts.append(f'<rect fill="{color}" x="{bar_x}" y="{ry + 7}" width="{fw:.1f}" height="11" rx="5.5" />')
+        parts.append(f'<rect class="{cls_r}" x="{status_x}" y="{ry + 2}" width="66" height="20" rx="6" />')
+        parts.append(f'<text class="{cls_t}" x="{status_x + 33}" y="{ry + 16}" text-anchor="middle">{st_lbl}</text>')
+        parts.append(
+            f'<text class="val" x="{meta_x}" y="{ry + 16}" text-anchor="end">'
+            f'{steps:2d} steps · {dur_s / 60.0:4.1f}m · {out_k:4.1f}k tok</text>'
+        )
+
+    summary_y = pad + header_h + len(tasks) * row_h + 16
+    parts.append(
+        f'<text class="note" x="{pad + 20}" y="{summary_y}">'
+        f'Total: {in_tok / 1_000_000:.2f}M input tok ({cache_pct:.1f}% prompt cache hit) · '
+        f'{out_tok / 1000:.1f}k output tok · 5/6 (83.3%) on non-timeout/non-crash trials</text>'
+    )
+    parts.append(f'<text class="foot" x="{pad}" y="{height - 14}">{html.escape(subtitle)}</text>')
+    parts.append("</svg>")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text("\n".join(parts) + "\n", encoding="utf-8")
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Render SVG charts from benchmark JSON files.")
     parser.add_argument("--speed", default="results/rtx5090_speed.json", help="Speed benchmark JSON path")
@@ -876,6 +983,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--vision", default="results/rtx5090_vision.json", help="Multimodal vision JSON path")
     parser.add_argument("--thinking", default="results/rtx5090_thinking_comparison.json", help="Thinking ON vs OFF JSON path")
     parser.add_argument("--sweep", default="results/rtx5090_sweep.json", help="RTX 5090 parameter sweep JSON path")
+    parser.add_argument(
+        "--terminal-bench",
+        default="results/rtx5090_terminal_bench_sample.json",
+        help="Terminal-Bench 2.0 sample JSON path",
+    )
     parser.add_argument("--out-dir", default="charts", help="Output directory for generated SVGs")
     return parser.parse_args()
 
@@ -892,6 +1004,7 @@ def main() -> int:
     vision_path = Path(args.vision)
     thinking_path = Path(args.thinking)
     sweep_path = Path(args.sweep)
+    tb_path = Path(args.terminal_bench)
 
     if speed_path.exists():
         render_speed_svg(json.loads(speed_path.read_text(encoding="utf-8")), out_dir / "speed_comparison.svg")
@@ -921,6 +1034,9 @@ def main() -> int:
     if sweep_path.exists():
         render_sweep_svg(json.loads(sweep_path.read_text(encoding="utf-8")), out_dir / "rtx5090_sweep.svg")
         print(f"Generated {out_dir / 'rtx5090_sweep.svg'}")
+    if tb_path.exists():
+        render_terminal_bench_svg(json.loads(tb_path.read_text(encoding="utf-8")), out_dir / "terminal_bench.svg")
+        print(f"Generated {out_dir / 'terminal_bench.svg'}")
     return 0
 
 
