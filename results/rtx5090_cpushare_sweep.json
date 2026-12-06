@@ -1,0 +1,109 @@
+{
+  "hardware": "RTX 5090 32 GB \u00b7 Ryzen 9 9950X3D (16C, SMT off) \u00b7 64 GB DDR5-6000 \u00b7 llama.cpp b12970",
+  "results": [
+    {
+      "model": "share-0.00-t16",
+      "load_seconds": 10.2,
+      "decode_cold_tps": 72.2,
+      "decode_warm1_tps": 123.9,
+      "decode_warm2_tps": 136.0,
+      "decode_warm_tps": 136.0,
+      "mtp_acceptance_pct": 63.2,
+      "prefill_tokens": 5552,
+      "prefill_tps": 1564.7,
+      "vram_used_mib": 30999,
+      "vram_total_mib": 32607
+    },
+    {
+      "model": "share-0.25-t16",
+      "load_seconds": 6.1,
+      "decode_cold_tps": 64.7,
+      "decode_warm1_tps": 108.1,
+      "decode_warm2_tps": 115.0,
+      "decode_warm_tps": 115.0,
+      "mtp_acceptance_pct": 63.1,
+      "prefill_tokens": 5552,
+      "prefill_tps": 1598.6,
+      "vram_used_mib": 31007,
+      "vram_total_mib": 32607
+    },
+    {
+      "model": "share-0.50-t16",
+      "load_seconds": 6.2,
+      "decode_cold_tps": 66.6,
+      "decode_warm1_tps": 106.5,
+      "decode_warm2_tps": 115.9,
+      "decode_warm_tps": 115.9,
+      "mtp_acceptance_pct": 61.2,
+      "prefill_tokens": 5552,
+      "prefill_tps": 1609.4,
+      "vram_used_mib": 31021,
+      "vram_total_mib": 32607
+    },
+    {
+      "model": "share-0.75-t16",
+      "load_seconds": 6.0,
+      "decode_cold_tps": 65.8,
+      "decode_warm1_tps": 123.2,
+      "decode_warm2_tps": 121.2,
+      "decode_warm_tps": 123.2,
+      "mtp_acceptance_pct": 63.8,
+      "prefill_tokens": 5552,
+      "prefill_tps": 1624.2,
+      "vram_used_mib": 31007,
+      "vram_total_mib": 32607
+    },
+    {
+      "model": "share-1.00-t16",
+      "load_seconds": 6.1,
+      "decode_cold_tps": 67.0,
+      "decode_warm1_tps": 131.3,
+      "decode_warm2_tps": 137.4,
+      "decode_warm_tps": 137.4,
+      "mtp_acceptance_pct": 62.7,
+      "prefill_tokens": 5552,
+      "prefill_tps": 1652.2,
+      "vram_used_mib": 31007,
+      "vram_total_mib": 32607
+    },
+    {
+      "model": "share-0.50-t8",
+      "load_seconds": 6.0,
+      "decode_cold_tps": 73.4,
+      "decode_warm1_tps": 126.0,
+      "decode_warm2_tps": 134.9,
+      "decode_warm_tps": 134.9,
+      "mtp_acceptance_pct": 61.2,
+      "prefill_tokens": 5552,
+      "prefill_tps": 1612.8,
+      "vram_used_mib": 31021,
+      "vram_total_mib": 32607
+    },
+    {
+      "model": "share-0.50-t12",
+      "load_seconds": 5.9,
+      "decode_cold_tps": 71.3,
+      "decode_warm1_tps": 124.5,
+      "decode_warm2_tps": 134.1,
+      "decode_warm_tps": 134.1,
+      "mtp_acceptance_pct": 61.2,
+      "prefill_tokens": 5552,
+      "prefill_tps": 1608.6,
+      "vram_used_mib": 31021,
+      "vram_total_mib": 32607
+    },
+    {
+      "model": "share-1.00-t8",
+      "load_seconds": 5.9,
+      "decode_cold_tps": 77.1,
+      "decode_warm1_tps": 142.9,
+      "decode_warm2_tps": 146.4,
+      "decode_warm_tps": 146.4,
+      "mtp_acceptance_pct": 62.7,
+      "prefill_tokens": 5552,
+      "prefill_tps": 1655.6,
+      "vram_used_mib": 31007,
+      "vram_total_mib": 32607
+    }
+  ]
+}

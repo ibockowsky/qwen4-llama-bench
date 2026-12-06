@@ -180,6 +180,23 @@ Controlled 8-configuration hardware sweep on `ggml-org/Qwen4-35B-A3B-GGUF:Q8_0` 
 | `n-max = 3` | 62.2 t/s | 117.6 t/s | 1,504 t/s | 43.7% | 31,005 MiB | +4.1% |
 | `n-max = 4` | 56.9 t/s | 113.3 t/s | **1,538 t/s** | 36.5% | 31,007 MiB | +0.3% |
 
+### C. Ryzen 9 9950X3D Thread Count & `--moe-cache-cpu-share` Sweep (`20 GB` cache, `MTP n=2`)
+
+Controlled 8-point sweep on the dual-CCD Ryzen 9 9950X3D (16 physical cores, 8 per CCD, SMT off) measuring how CPU-computed MoE cache misses (`--moe-cache-cpu-share`) interact with cross-CCD thread scaling ([`results/rtx5090_cpushare_sweep.json`](results/rtx5090_cpushare_sweep.json)).
+
+| Preset | Threads (`-t`) | `--moe-cache-cpu-share` | Cold Decode | Warm Decode | Prefill (5.5K) | VRAM Used |
+|---|---:|---:|---:|---:|---:|---:|
+| `share-0.00-t16` *(baseline)* | 16 (2 CCDs) | `0.00` | 72.2 t/s | 136.0 t/s | 1,565 t/s | 31.0 / 32.6 GB |
+| `share-0.25-t16` | 16 (2 CCDs) | `0.25` | 64.7 t/s | 115.0 t/s | 1,599 t/s | 31.0 / 32.6 GB |
+| `share-0.50-t16` | 16 (2 CCDs) | `0.50` | 66.6 t/s | 115.9 t/s | 1,609 t/s | 31.0 / 32.6 GB |
+| `share-0.75-t16` | 16 (2 CCDs) | `0.75` | 65.8 t/s | 123.2 t/s | 1,624 t/s | 31.0 / 32.6 GB |
+| `share-1.00-t16` | 16 (2 CCDs) | `1.00` | 67.0 t/s | 137.4 t/s | 1,652 t/s | 31.0 / 32.6 GB |
+| `share-0.50-t12` | 12 (2 CCDs) | `0.50` | 71.3 t/s | 134.1 t/s | 1,609 t/s | 31.0 / 32.6 GB |
+| `share-0.50-t8` | 8 (1 CCD) | `0.50` | 73.4 t/s | 134.9 t/s | 1,613 t/s | 31.0 / 32.6 GB |
+| **`share-1.00-t8` *(peak)*** | **8 (1 CCD)** | **`1.00`** | **77.1 t/s** | **146.4 t/s** | **1,656 t/s** | 31.0 / 32.6 GB |
+
+- **Single-CCD `-t 8` + `--moe-cache-cpu-share 1.0` adds +10.4 t/s for free (zero extra VRAM):** keeping all worker threads inside one 8-core Zen 5 CCD avoids cross-CCD Infinity Fabric synchronization overhead while letting the CPU compute MoE cache misses directly from DDR5-6000 — beating even `21 GB` cache at `t=16, share=0.0` (`146.4` vs `143.2 t/s`) while preserving a full `1.6 GB` VRAM buffer.
+
 - **Every +1 GB of GPU MoE cache buys ~7.5–10 t/s linearly:** scaling `--moe-cache-mib` from `12 GB` to `21 GB` nearly **doubled** warm decode (`73.7 → 143.2 t/s`) and raised prefill by **+41%** (`1,129 → 1,596 t/s`). `20,480 MiB` is the safe daily default on a desktop GUI (`1.6 GB` headroom); `21,504 MiB` hits `143.2 t/s` with `588 MiB` free on an idle GPU.
 - **`--spec-draft-n-max 2` is the exact MTP sweet spot:** it delivers **+17.5% warm decode throughput** over autoregressive (`132.8` vs `113.0 t/s`). Pushing to `n-max = 3` or `4` causes acceptance to collapse (`43.7% → 36.5%`) and wipes out the speculative gain.
 
