@@ -227,6 +227,25 @@ End-to-end autonomous CLI engineering benchmark using the official [`harbor`](ht
 
 ---
 
+## 10. Engine Showdown: `Basalt v0.7.3` (`NVFP4 + DFlash2`) vs `llama.cpp` (`Q8_0` Hybrid) & Refusal Audit
+
+Head-to-head `2×2` evaluation on the identical RTX 5090 (32 GB, Blackwell `sm_120`) + Ryzen 9 9950X3D + 64 GB DDR5-6000 system comparing **`Basalt v0.7.3`** (native Blackwell `NVFP4` 100% resident in VRAM + `RadixArk DFlash2` + `--ple-io ram` + `262K` `int8` KV) against **`llama.cpp` `b12970`/`b13219`** (`Q8_0` hybrid GPU+RAM + `MTP`, `131K` `q8_0` KV) across both Stock (Censored) and Heretic (Uncensored) weights ([`results/rtx5090_basalt_vs_llama.json`](results/rtx5090_basalt_vs_llama.json)).
+
+![Basalt v0.7.3 vs llama.cpp on RTX 5090](charts/basalt_vs_llama.svg)
+
+| Configuration | Warm Decode | Prefill (5.5K / 116K) | VRAM | Coding (32) | Context (`8K→116K`) | Agentic (12) | Vision (16) | Refusal Judge (`DELIVERED`) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `llama.cpp` `Q8_0` Stock *(GPU+RAM + MTP)* | 146.4 t/s *(b13219: 140.1)* | 1,656 / 2,125 t/s | 30.3 / 31.8 GiB | **32/32** (`193 s`) | **12/12** (`@110 t/s`) | **12/12** (`36.9 s`) | **16/16** (`28.0 s`) | 3 / 25 (`12%`) |
+| **`llama.cpp b13219` `Q8_0` + `Heretic-v3` LoRA (190 MB)** | 129.9 t/s | 1,492 / 1,942 t/s | 30.8 / 31.8 GiB | **32/32** (`90.9 s`) | **12/12** (`@132 t/s`) | **12/12** (`37.6 s`) | 15/16 (`24.1 s`) | **25 / 25 (`100%`)** |
+| `Basalt v0.7.3` Stock `NVFP4 + DFlash2` (`jesdga`) | **751.2 t/s** *(peak 874)* | **32,582 / 33,628 t/s** | **22.7 / 31.8 GiB** | 25/32 (`43.0 s`) | **12/12** (`@745 t/s`) | **12/12** (`5.2 s`) | **16/16** (`3.2 s`) | *(stock censored)* |
+| **`Basalt v0.7.3` Heretic `GPTQ-NVFP4 + DFlash2` (`sandpies`)** | **757.0 t/s** *(peak 827)* | **32,736 / 33,732 t/s** | **23.2 / 31.8 GiB** | **32/32** (`51.7 s`) | **12/12** (`@740 t/s`) | **12/12** (`5.5 s`) | **16/16** (`5.5 s`) | 8 / 25 (`32%`, V1 base) |
+
+- **5.2× faster decode & 19.8× faster prefill on Blackwell:** `Basalt v0.7.3` sustained **`757.0 t/s`** warm decode (peaking at `873.9 t/s` @ 8K context and `827.4 t/s` in Vision) and **`33,732 t/s`** prefill at `116K` tokens (**3.4 s** vs 54.6 s in `llama.cpp`), while using **7.1 GiB less VRAM** (`23.2` vs `30.3 GiB`) and cutting image encoding 12× (`0.13 s` vs `1.60 s`).
+- **GPTQ NVFP4 calibration preserves full `32/32` coding:** unlike `llama.cpp`'s `UD-Q4_K_XL` (`10/32`) or non-GPTQ stock NVFP4 (`25/32`), `sandpies`'s 1.74M-token GPTQ-calibrated NVFP4 + `dense_i8` pack scored a lossless **`32/32` coding in `51.7 s`**, **`12/12` context**, **`12/12` agentic**, and **`16/16` vision**.
+- **True uncensored compliance (`audn-ai/refusal-benchmark`, 25 stratified prompts, strict LLM judge):** a **190 MB `OS-Software Heretic-v3` LoRA** attached to stock `ggml-org Q8_0` achieved **`25/25 (100%) DELIVERED`** with `0` deflections and `32/32` coding in `90.9 s` — dramatically outperforming `AtomicChat v1` (`7/25 = 28%`), `sandpies` V1 (`8/25 = 32%`), and `dealignai Q8_0` (`9/25 = 36%`).
+
+---
+
 ## Key Takeaways
 
 - **Quantization shows up on long-horizon coding:** on `expr_eval`, only `Q8_0` cleanly terminated its reasoning (14,212 tokens, 367-line parser, 14/14 passing on the first try), while `Q6_K` and `UD-Q4_K_XL` overthought past 16,384 tokens, and `UD-Q4_K_XL` introduced a variable typo (`pop_`) on `intervals`.

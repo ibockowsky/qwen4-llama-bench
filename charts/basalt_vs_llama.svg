@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="440" viewBox="0 0 960 440">
+  <rect width="960" height="440" rx="12" fill="#0d1117"/>
+  <text x="32" y="40" fill="#f0f6fc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="20" font-weight="700">Qwen4-35B-A3B on RTX 5090 (32 GB): Basalt v0.7.3 (NVFP4+DFlash2) vs llama.cpp (Q8_0+MTP)</text>
+  <text x="32" y="64" fill="#8b949e" font-family="ui-sans-serif,system-ui,sans-serif" font-size="13">Same GPU (Blackwell sm_120) &amp; 64 GB DDR5-6000 · Identical 5-suite harness (Speed, 32-test Coding, 116K Context, Agentic, Vision)</text>
+
+  <!-- Panel 1: Warm Decode tok/s -->
+  <text x="32" y="102" fill="#c9d1d9" font-family="ui-sans-serif,system-ui,sans-serif" font-size="14" font-weight="600">Warm Decode Speed (tok/s, higher is better)</text>
+  <text x="32" y="130" fill="#c9d1d9" font-family="ui-monospace,monospace" font-size="12">Basalt Heretic GPTQ-NVFP4</text>
+  <rect x="260" y="116" width="540" height="20" rx="4" fill="#2ea043"/>
+  <text x="808" y="131" fill="#7ee787" font-family="ui-monospace,monospace" font-size="12" font-weight="700">757.0 t/s (32/32)</text>
+
+  <text x="32" y="158" fill="#c9d1d9" font-family="ui-monospace,monospace" font-size="12">Basalt Stock NVFP4</text>
+  <rect x="260" y="144" width="536" height="20" rx="4" fill="#3fb950"/>
+  <text x="804" y="159" fill="#7ee787" font-family="ui-monospace,monospace" font-size="12" font-weight="700">751.2 t/s (25/32)</text>
+
+  <text x="32" y="186" fill="#c9d1d9" font-family="ui-monospace,monospace" font-size="12">llama.cpp Q8_0 Stock</text>
+  <rect x="260" y="172" width="104" height="20" rx="4" fill="#58a6ff"/>
+  <text x="372" y="187" fill="#79c0ff" font-family="ui-monospace,monospace" font-size="12" font-weight="700">146.4 t/s (32/32)</text>
+
+  <text x="32" y="214" fill="#c9d1d9" font-family="ui-monospace,monospace" font-size="12">llama.cpp Q8_0 + Heretic-v3</text>
+  <rect x="260" y="200" width="93" height="20" rx="4" fill="#a371f7"/>
+  <text x="361" y="215" fill="#d2a8ff" font-family="ui-monospace,monospace" font-size="12" font-weight="700">129.9 t/s (32/32 · 25/25 uncensored)</text>
+
+  <!-- Panel 2: 116K Prefill Speed -->
+  <text x="32" y="264" fill="#c9d1d9" font-family="ui-sans-serif,system-ui,sans-serif" font-size="14" font-weight="600">116K-Token Context Prefill Throughput (tok/s, higher is better)</text>
+  <text x="32" y="292" fill="#c9d1d9" font-family="ui-monospace,monospace" font-size="12">Basalt Heretic GPTQ-NVFP4</text>
+  <rect x="260" y="278" width="540" height="20" rx="4" fill="#2ea043"/>
+  <text x="808" y="293" fill="#7ee787" font-family="ui-monospace,monospace" font-size="12" font-weight="700">33,732 t/s (3.4 s)</text>
+
+  <text x="32" y="320" fill="#c9d1d9" font-family="ui-monospace,monospace" font-size="12">Basalt Stock NVFP4</text>
+  <rect x="260" y="306" width="538" height="20" rx="4" fill="#3fb950"/>
+  <text x="806" y="321" fill="#7ee787" font-family="ui-monospace,monospace" font-size="12" font-weight="700">33,628 t/s (3.5 s)</text>
+
+  <text x="32" y="348" fill="#c9d1d9" font-family="ui-monospace,monospace" font-size="12">llama.cpp Q8_0 Stock</text>
+  <rect x="260" y="334" width="34" height="20" rx="4" fill="#58a6ff"/>
+  <text x="302" y="349" fill="#79c0ff" font-family="ui-monospace,monospace" font-size="12" font-weight="700">2,125 t/s (54.6 s)</text>
+
+  <text x="32" y="376" fill="#c9d1d9" font-family="ui-monospace,monospace" font-size="12">llama.cpp Q8_0 + Heretic-v3</text>
+  <rect x="260" y="362" width="31" height="20" rx="4" fill="#a371f7"/>
+  <text x="299" y="377" fill="#d2a8ff" font-family="ui-monospace,monospace" font-size="12" font-weight="700">1,942 t/s (59.8 s)</text>
+
+  <text x="32" y="420" fill="#8b949e" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12">Basalt v0.7.3 uses native Blackwell sm_120 NVFP4 + RadixArk DFlash2 + --ple-io ram (23.2/31.8 GiB VRAM) vs llama.cpp b13219 Q8_0 hybrid GPU+RAM (30.8/31.8 GiB VRAM).</text>
+</svg>
