@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="492" viewBox="0 0 960 492">
+  <rect width="960" height="492" rx="12" fill="#0d1117"/>
+  <text x="32" y="40" fill="#f0f6fc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="20" font-weight="700">Public Coding Showdown: LiveCodeBench v6 &amp; Aider Polyglot (RTX 5090)</text>
+  <text x="32" y="64" fill="#8b949e" font-family="ui-sans-serif,system-ui,sans-serif" font-size="13">54 unsaturated public tasks: LiveCodeBench v6 (30 post-2025 problems) + Aider Polyglot (24 Python/Go/Rust SEARCH/REPLACE)</text>
+
+  <!-- Panel 1: LiveCodeBench v6 -->
+  <text x="32" y="102" fill="#c9d1d9" font-family="ui-sans-serif,system-ui,sans-serif" font-size="14" font-weight="600">LiveCodeBench v6 Pass@1 (30 tasks: 6 Easy · 12 Medium · 12 Hard)</text>
+
+  <text x="32" y="130" fill="#c9d1d9" font-family="ui-monospace,monospace" font-size="12">Basalt NVFP4 (t=0.6, max 16K)</text>
+  <rect x="275" y="116" width="380" height="20" rx="4" fill="#2ea043"/>
+  <text x="665" y="131" fill="#7ee787" font-family="ui-monospace,monospace" font-size="12" font-weight="700">63.3% (19/30) · 694 t/s · 0 trunc</text>
+
+  <text x="32" y="158" fill="#c9d1d9" font-family="ui-monospace,monospace" font-size="12">Basalt NVFP4 (t=0.0, max 8K)</text>
+  <rect x="275" y="144" width="340" height="20" rx="4" fill="#3fb950"/>
+  <text x="625" y="159" fill="#7ee787" font-family="ui-monospace,monospace" font-size="12" font-weight="700">56.7% (17/30) · 747 t/s · 0 trunc</text>
+
+  <text x="32" y="186" fill="#c9d1d9" font-family="ui-monospace,monospace" font-size="12">llama.cpp Turbo Q8 (t=0.6, 16K)</text>
+  <rect x="275" y="172" width="280" height="20" rx="4" fill="#58a6ff"/>
+  <text x="565" y="187" fill="#79c0ff" font-family="ui-monospace,monospace" font-size="12" font-weight="700">46.7% (14/30) · 180 t/s · 10 trunc*</text>
+
+  <text x="32" y="214" fill="#c9d1d9" font-family="ui-monospace,monospace" font-size="12">llama.cpp Turbo Q8 (t=0.0, 8K)</text>
+  <rect x="275" y="200" width="280" height="20" rx="4" fill="#a371f7"/>
+  <text x="565" y="215" fill="#d2a8ff" font-family="ui-monospace,monospace" font-size="12" font-weight="700">46.7% (14/30) · 198 t/s · 13 trunc*</text>
+
+  <text x="32" y="240" fill="#f0883e" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12">*When un-truncated, llama.cpp Q8_0 scored 14/17 (82.4% at t=0.0) and 14/20 (70.0% at t=0.6) — Basalt won overall via auto thinking-cap (0 trunc).</text>
+
+  <!-- Panel 2: Aider Polyglot -->
+  <text x="32" y="284" fill="#c9d1d9" font-family="ui-sans-serif,system-ui,sans-serif" font-size="14" font-weight="600">Aider Polyglot Pass@2 (24 tasks: 8 Python · 8 Go · 8 Rust, SEARCH/REPLACE)</text>
+
+  <text x="32" y="312" fill="#c9d1d9" font-family="ui-monospace,monospace" font-size="12">Basalt NVFP4 (t=0.0, max 8K)</text>
+  <rect x="275" y="298" width="250" height="20" rx="4" fill="#2ea043"/>
+  <text x="535" y="313" fill="#7ee787" font-family="ui-monospace,monospace" font-size="12" font-weight="700">41.7% (10/24) · Py 5/8 Go 3/8 Rs 2/8 · 721 t/s</text>
+
+  <text x="32" y="340" fill="#c9d1d9" font-family="ui-monospace,monospace" font-size="12">Basalt NVFP4 (t=0.6, max 16K)</text>
+  <rect x="275" y="326" width="150" height="20" rx="4" fill="#3fb950"/>
+  <text x="435" y="341" fill="#7ee787" font-family="ui-monospace,monospace" font-size="12" font-weight="700">25.0% (6/24) · Py 4/8 Go 1/8 Rs 1/8 · 610 t/s</text>
+
+  <text x="32" y="368" fill="#c9d1d9" font-family="ui-monospace,monospace" font-size="12">llama.cpp Turbo Q8 (t=0.6, 16K)</text>
+  <rect x="275" y="354" width="150" height="20" rx="4" fill="#58a6ff"/>
+  <text x="435" y="369" fill="#79c0ff" font-family="ui-monospace,monospace" font-size="12" font-weight="700">25.0% (6/24) · Py 4/8 Go 2/8 Rs 0/8 · 162 t/s</text>
+
+  <!-- Panel 3: Wall-clock runtime comparison -->
+  <text x="32" y="412" fill="#c9d1d9" font-family="ui-sans-serif,system-ui,sans-serif" font-size="14" font-weight="600">Total Wall-Clock Runtime Across All 54 Public Tasks (lower is better)</text>
+
+  <text x="32" y="440" fill="#c9d1d9" font-family="ui-monospace,monospace" font-size="12">Basalt GPTQ-NVFP4 (t=0.0 / t=0.6)</text>
+  <rect x="275" y="426" width="110" height="18" rx="4" fill="#2ea043"/>
+  <text x="395" y="440" fill="#7ee787" font-family="ui-monospace,monospace" font-size="12" font-weight="700">10.4 min (t=0.0) / 18.3 min (t=0.6)</text>
+
+  <text x="32" y="468" fill="#c9d1d9" font-family="ui-monospace,monospace" font-size="12">llama.cpp Turbo Q8_0 (t=0.6)</text>
+  <rect x="275" y="454" width="340" height="18" rx="4" fill="#58a6ff"/>
+  <text x="625" y="468" fill="#79c0ff" font-family="ui-monospace,monospace" font-size="12" font-weight="700">57.0 min (3.1×–5.5× slower wall time)</text>
+</svg>

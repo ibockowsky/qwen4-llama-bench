@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="456" viewBox="0 0 960 456">
+  <rect width="960" height="456" rx="12" fill="#0d1117"/>
+  <text x="32" y="40" fill="#f0f6fc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="20" font-weight="700">llama.cpp Blackwell Turbo 6-PR Build vs b13219 (Qwen4-35B-A3B Q8_0)</text>
+  <text x="32" y="64" fill="#8b949e" font-family="ui-sans-serif,system-ui,sans-serif" font-size="13">RTX 5090 (sm_120a, CUDA 13.4) · PRs #33695 DFlash2 + #33912 FP8 KV + #33537 + #33976 PLE RAM + #34173 + #34310</text>
+
+  <!-- Panel 1: Decode Speed -->
+  <text x="32" y="102" fill="#c9d1d9" font-family="ui-sans-serif,system-ui,sans-serif" font-size="14" font-weight="600">Decode Throughput on Full Q8_0 Hybrid GPU+RAM (tok/s, higher is better)</text>
+
+  <text x="32" y="130" fill="#c9d1d9" font-family="ui-monospace,monospace" font-size="12">Turbo Heretic (LiveCodeBench peak)</text>
+  <rect x="292" y="116" width="460" height="20" rx="4" fill="#2ea043"/>
+  <text x="762" y="131" fill="#7ee787" font-family="ui-monospace,monospace" font-size="12" font-weight="700">256.4 t/s (avg 197.8)</text>
+
+  <text x="32" y="158" fill="#c9d1d9" font-family="ui-monospace,monospace" font-size="12">Turbo Stock Q8 (DFlash2 + FP8 22G)</text>
+  <rect x="292" y="144" width="345" height="20" rx="4" fill="#3fb950"/>
+  <text x="647" y="159" fill="#7ee787" font-family="ui-monospace,monospace" font-size="12" font-weight="700">192.1 t/s (+37.1%)</text>
+
+  <text x="32" y="186" fill="#c9d1d9" font-family="ui-monospace,monospace" font-size="12">Turbo Heretic (DFlash2 + FP8 22G)</text>
+  <rect x="292" y="172" width="319" height="20" rx="4" fill="#58a6ff"/>
+  <text x="621" y="187" fill="#79c0ff" font-family="ui-monospace,monospace" font-size="12" font-weight="700">178.0 t/s (+37.0%)</text>
+
+  <text x="32" y="214" fill="#c9d1d9" font-family="ui-monospace,monospace" font-size="12">Turbo Heretic (DFlash2 + Q8KV 21G)</text>
+  <rect x="292" y="200" width="315" height="20" rx="4" fill="#79c0ff"/>
+  <text x="617" y="215" fill="#79c0ff" font-family="ui-monospace,monospace" font-size="12" font-weight="700">175.6 t/s (32/32 coding)</text>
+
+  <text x="32" y="242" fill="#8b949e" font-family="ui-monospace,monospace" font-size="12">b13219 Stock Q8 (MTP + Q8KV 20G)</text>
+  <rect x="292" y="228" width="251" height="20" rx="4" fill="#484f58"/>
+  <text x="553" y="243" fill="#c9d1d9" font-family="ui-monospace,monospace" font-size="12">140.1 t/s (baseline)</text>
+
+  <text x="32" y="270" fill="#8b949e" font-family="ui-monospace,monospace" font-size="12">b13219 Heretic (MTP + Q8KV 20G)</text>
+  <rect x="292" y="256" width="233" height="20" rx="4" fill="#6e40c9"/>
+  <text x="535" y="271" fill="#d2a8ff" font-family="ui-monospace,monospace" font-size="12">129.9 t/s (baseline)</text>
+
+  <!-- Panel 2: 116K Context Decode & Prefill -->
+  <text x="32" y="314" fill="#c9d1d9" font-family="ui-sans-serif,system-ui,sans-serif" font-size="14" font-weight="600">Deep-Context Performance on Heretic-v3 Q8_0 (12/12 Needles up to 116K)</text>
+
+  <text x="32" y="342" fill="#c9d1d9" font-family="ui-monospace,monospace" font-size="12">Turbo 32K / 116K Decode (FP8 22G)</text>
+  <rect x="292" y="328" width="309" height="20" rx="4" fill="#2ea043"/>
+  <text x="611" y="343" fill="#7ee787" font-family="ui-monospace,monospace" font-size="12" font-weight="700">172.2 / 161.2 t/s (+22–30%)</text>
+
+  <text x="32" y="370" fill="#c9d1d9" font-family="ui-monospace,monospace" font-size="12">Turbo 116K Decode (Q8KV 21G)</text>
+  <rect x="292" y="356" width="278" height="20" rx="4" fill="#58a6ff"/>
+  <text x="580" y="371" fill="#79c0ff" font-family="ui-monospace,monospace" font-size="12" font-weight="700">155.0 t/s (+17.4% · pp 2,243 t/s)</text>
+
+  <text x="32" y="398" fill="#8b949e" font-family="ui-monospace,monospace" font-size="12">b13219 116K Decode (MTP 20G)</text>
+  <rect x="292" y="384" width="237" height="20" rx="4" fill="#6e40c9"/>
+  <text x="539" y="399" fill="#d2a8ff" font-family="ui-monospace,monospace" font-size="12">132.0 t/s (pp 1,942 t/s)</text>
+
+  <text x="32" y="436" fill="#8b949e" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12">Recommended daily Q8_0 profile: Q8_0 KV + 21 GiB MoE cache + DFlash2 (32/32 coding in 86.4s, 12/12 agentic in 33.4s, 12/12 116K ctx).</text>
+</svg>

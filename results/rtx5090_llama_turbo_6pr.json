@@ -1,0 +1,425 @@
+{
+  "branch": "ibockowsky/llama.cpp@ibockowsky/blackwell-qwen4-turbo",
+  "base_commit": "06e5baa97",
+  "head_commit": "7b99cdd69",
+  "integrated_prs": [
+    33695,
+    33912,
+    34310,
+    33537,
+    33976,
+    34173
+  ],
+  "hardware": "RTX 5090 32 GB (sm_120a, CUDA 13.4) \u00b7 Ryzen 9 9950X3D (AVX-512) \u00b7 64 GB DDR5-6000",
+  "draft_model": "dflash2-Qwen4-35B-A3B-Q8_0.gguf (431 MB, block_size=8, n_max=7)",
+  "speed_runs": [
+    {
+      "model": "Qwen4-35B-Q8-Turbo-DFlash2",
+      "load_seconds": 11.1,
+      "decode_cold_tps": 62.0,
+      "decode_warm1_tps": 154.0,
+      "decode_warm2_tps": 192.1,
+      "decode_warm_tps": 192.1,
+      "mtp_acceptance_pct": 43.4,
+      "prefill_tokens": 5552,
+      "prefill_tps": 1494.1,
+      "vram_used_mib": null,
+      "vram_total_mib": null
+    },
+    {
+      "model": "Qwen4-35B-Q8-Heretic-v3-Turbo-DFlash2",
+      "load_seconds": 6.3,
+      "decode_cold_tps": 73.9,
+      "decode_warm1_tps": 153.4,
+      "decode_warm2_tps": 178.0,
+      "decode_warm_tps": 178.0,
+      "mtp_acceptance_pct": 43.8,
+      "prefill_tokens": 5552,
+      "prefill_tps": 1742.1,
+      "vram_used_mib": null,
+      "vram_total_mib": null
+    },
+    {
+      "model": "Qwen4-35B-Q8-Heretic-v3-Turbo-DFlash2-d5",
+      "load_seconds": 5.8,
+      "decode_cold_tps": 76.0,
+      "decode_warm1_tps": 156.0,
+      "decode_warm2_tps": 177.5,
+      "decode_warm_tps": 177.5,
+      "mtp_acceptance_pct": 49.4,
+      "prefill_tokens": 5552,
+      "prefill_tps": 1605.7,
+      "vram_used_mib": null,
+      "vram_total_mib": null
+    },
+    {
+      "model": "Qwen4-35B-Q8-Turbo-MTP-FP8",
+      "load_seconds": 7.9,
+      "decode_cold_tps": 68.7,
+      "decode_warm1_tps": 128.7,
+      "decode_warm2_tps": 131.3,
+      "decode_warm_tps": 131.3,
+      "mtp_acceptance_pct": 56.6,
+      "prefill_tokens": 5552,
+      "prefill_tps": 1735.3,
+      "vram_used_mib": null,
+      "vram_total_mib": null
+    },
+    {
+      "model": "Q8-DFlash2-FP8-20G",
+      "load_seconds": 5.8,
+      "decode_cold_tps": 76.9,
+      "decode_warm1_tps": 148.3,
+      "decode_warm2_tps": 163.2,
+      "decode_warm_tps": 163.2,
+      "mtp_acceptance_pct": 34.8,
+      "prefill_tokens": 5552,
+      "prefill_tps": 1693.3,
+      "vram_used_mib": null,
+      "vram_total_mib": null
+    },
+    {
+      "model": "Q8-DFlash2-Q8KV-20G",
+      "load_seconds": 6.3,
+      "decode_cold_tps": 78.2,
+      "decode_warm1_tps": 150.6,
+      "decode_warm2_tps": 153.0,
+      "decode_warm_tps": 153.0,
+      "mtp_acceptance_pct": 32.2,
+      "prefill_tokens": 5552,
+      "prefill_tps": 1727.9,
+      "vram_used_mib": null,
+      "vram_total_mib": null
+    },
+    {
+      "model": "Q8-Heretic-DFlash2-FP8-20G",
+      "load_seconds": 5.8,
+      "decode_cold_tps": 71.7,
+      "decode_warm1_tps": 136.0,
+      "decode_warm2_tps": 158.4,
+      "decode_warm_tps": 158.4,
+      "mtp_acceptance_pct": 43.8,
+      "prefill_tokens": 5552,
+      "prefill_tps": 1656.1,
+      "vram_used_mib": null,
+      "vram_total_mib": null
+    }
+  ],
+  "context_runs": [
+    {
+      "model": "Q8-Heretic-DFlash2-Q8KV",
+      "load_seconds": 5.9,
+      "total_needles_passed": 12,
+      "total_needles": 12,
+      "tiers": [
+        {
+          "target_k": 8,
+          "prompt_tokens": 8177,
+          "prefill_s": 13.12,
+          "prefill_tps": 623.5,
+          "decode_tokens": 171,
+          "decode_tps": 77.3,
+          "mtp_acceptance_pct": 49.6,
+          "wall_s": 15.3,
+          "finish_reason": "stop",
+          "json_valid": true,
+          "early_ok": true,
+          "mid_ok": true,
+          "late_ok": true,
+          "needles_passed": 3,
+          "needles_total": 3
+        },
+        {
+          "target_k": 32,
+          "prompt_tokens": 33682,
+          "prefill_s": 15.54,
+          "prefill_tps": 2167.7,
+          "decode_tokens": 214,
+          "decode_tps": 147.8,
+          "mtp_acceptance_pct": 46.6,
+          "wall_s": 17.1,
+          "finish_reason": "stop",
+          "json_valid": true,
+          "early_ok": true,
+          "mid_ok": true,
+          "late_ok": true,
+          "needles_passed": 3,
+          "needles_total": 3
+        },
+        {
+          "target_k": 64,
+          "prompt_tokens": 67471,
+          "prefill_s": 30.62,
+          "prefill_tps": 2203.6,
+          "decode_tokens": 201,
+          "decode_tps": 153.7,
+          "mtp_acceptance_pct": 46.5,
+          "wall_s": 32.1,
+          "finish_reason": "stop",
+          "json_valid": true,
+          "early_ok": true,
+          "mid_ok": true,
+          "late_ok": true,
+          "needles_passed": 3,
+          "needles_total": 3
+        },
+        {
+          "target_k": 110,
+          "prompt_tokens": 116057,
+          "prefill_s": 51.75,
+          "prefill_tps": 2242.6,
+          "decode_tokens": 166,
+          "decode_tps": 155.0,
+          "mtp_acceptance_pct": 46.2,
+          "wall_s": 53.1,
+          "finish_reason": "stop",
+          "json_valid": true,
+          "early_ok": true,
+          "mid_ok": true,
+          "late_ok": true,
+          "needles_passed": 3,
+          "needles_total": 3
+        }
+      ]
+    },
+    {
+      "model": "Q8-Heretic-DFlash2-FP8",
+      "load_seconds": 5.8,
+      "total_needles_passed": 12,
+      "total_needles": 12,
+      "tiers": [
+        {
+          "target_k": 8,
+          "prompt_tokens": 8177,
+          "prefill_s": 14.12,
+          "prefill_tps": 579.2,
+          "decode_tokens": 171,
+          "decode_tps": 77.0,
+          "mtp_acceptance_pct": 53.2,
+          "wall_s": 16.4,
+          "finish_reason": "stop",
+          "json_valid": true,
+          "early_ok": true,
+          "mid_ok": true,
+          "late_ok": true,
+          "needles_passed": 3,
+          "needles_total": 3
+        },
+        {
+          "target_k": 32,
+          "prompt_tokens": 33682,
+          "prefill_s": 14.62,
+          "prefill_tps": 2303.2,
+          "decode_tokens": 163,
+          "decode_tps": 172.2,
+          "mtp_acceptance_pct": 50.0,
+          "wall_s": 15.6,
+          "finish_reason": "stop",
+          "json_valid": true,
+          "early_ok": true,
+          "mid_ok": true,
+          "late_ok": true,
+          "needles_passed": 3,
+          "needles_total": 3
+        },
+        {
+          "target_k": 64,
+          "prompt_tokens": 67471,
+          "prefill_s": 29.26,
+          "prefill_tps": 2305.7,
+          "decode_tokens": 199,
+          "decode_tps": 151.3,
+          "mtp_acceptance_pct": 41.2,
+          "wall_s": 30.7,
+          "finish_reason": "stop",
+          "json_valid": true,
+          "early_ok": true,
+          "mid_ok": true,
+          "late_ok": true,
+          "needles_passed": 3,
+          "needles_total": 3
+        },
+        {
+          "target_k": 110,
+          "prompt_tokens": 116057,
+          "prefill_s": 52.12,
+          "prefill_tps": 2226.6,
+          "decode_tokens": 158,
+          "decode_tps": 161.2,
+          "mtp_acceptance_pct": 44.7,
+          "wall_s": 53.4,
+          "finish_reason": "stop",
+          "json_valid": true,
+          "early_ok": true,
+          "mid_ok": true,
+          "late_ok": true,
+          "needles_passed": 3,
+          "needles_total": 3
+        }
+      ]
+    }
+  ],
+  "coding_q8kv": {
+    "model": "Q8-Heretic-DFlash2-Q8KV",
+    "enable_thinking": null,
+    "load_seconds": 6.3,
+    "total_passed": 32,
+    "total_tests": 32,
+    "total_tokens": 12505,
+    "total_wall_s": 86.4,
+    "avg_decode_tps": 152.6,
+    "tasks": {
+      "intervals": {
+        "passed": 10,
+        "total": 10,
+        "failures": [],
+        "finish_reason": "stop",
+        "decode_n": 2645,
+        "decode_tps": 131.8,
+        "wall_s": 26.3,
+        "reasoning_chars": 4633,
+        "code_lines": 124
+      },
+      "expr_eval": {
+        "passed": 14,
+        "total": 14,
+        "failures": [],
+        "finish_reason": "stop",
+        "decode_n": 7706,
+        "decode_tps": 175.6,
+        "wall_s": 44.9,
+        "reasoning_chars": 15219,
+        "code_lines": 339
+      },
+      "async_pool": {
+        "passed": 8,
+        "total": 8,
+        "failures": [],
+        "finish_reason": "stop",
+        "decode_n": 2154,
+        "decode_tps": 150.4,
+        "wall_s": 15.2,
+        "reasoning_chars": 5392,
+        "code_lines": 110
+      }
+    }
+  },
+  "coding_fp8kv_uncalibrated": {
+    "model": "Q8-Heretic-DFlash2-FP8-22G",
+    "enable_thinking": null,
+    "load_seconds": 5.9,
+    "total_passed": 25,
+    "total_tests": 32,
+    "total_tokens": 14180,
+    "total_wall_s": 144.7,
+    "avg_decode_tps": 131.7,
+    "tasks": {
+      "intervals": {
+        "passed": 3,
+        "total": 10,
+        "failures": [
+          "single: got [] != [(1, 5, 'a')]",
+          "nested_preempt: got [] != [(0, 3, 'low'), (3, 7, 'high'), (7, 10, 'low')]",
+          "merge_same_id: got [(0, 4, 'a')] != [(0, 6, 'a')]",
+          "tie_break_lex: got [] != [(0, 2, 'b'), (2, 4, 'a'), (4, 5, 'b')]",
+          "staircase: got [(4, 6, 'c')] != [(0, 2, 'a'), (2, 4, 'b'), (4, 8, 'c')]",
+          "negative_coords: got [(-5, -2, 'y')] != [(-10, -5, 'x'), (-5, 5, 'y')]",
+          "same_id_preempted_and_resumed: got [] != [(0, 4, 'a'), (4, 6, 'b'), (6, 10, 'a')]"
+        ],
+        "finish_reason": "stop",
+        "decode_n": 3551,
+        "decode_tps": 149.4,
+        "wall_s": 29.8,
+        "reasoning_chars": 9461,
+        "code_lines": 121
+      },
+      "expr_eval": {
+        "passed": 14,
+        "total": 14,
+        "failures": [],
+        "finish_reason": "stop",
+        "decode_n": 7915,
+        "decode_tps": 83.3,
+        "wall_s": 95.9,
+        "reasoning_chars": 15482,
+        "code_lines": 387
+      },
+      "async_pool": {
+        "passed": 8,
+        "total": 8,
+        "failures": [],
+        "finish_reason": "stop",
+        "decode_n": 2714,
+        "decode_tps": 162.3,
+        "wall_s": 19.0,
+        "reasoning_chars": 5807,
+        "code_lines": 176
+      }
+    }
+  },
+  "agentic_q8kv": {
+    "model": "Q8-Heretic-DFlash2-Q8KV",
+    "load_seconds": 6.3,
+    "total_passed": 12,
+    "total_checks": 12,
+    "total_schema_errors": 0,
+    "total_tokens": 1859,
+    "total_wall_s": 33.4,
+    "scenarios": {
+      "parallel_lookup": {
+        "passed": 3,
+        "total": 3,
+        "checks": {
+          "parallel_4_in_first_turn": true,
+          "strict_schema_zero_errors": true,
+          "correct_root_cause_sha": true
+        },
+        "schema_errors": 0,
+        "tokens": 642,
+        "avg_tps": 87.6,
+        "wall_s": 16.4
+      },
+      "bugfix_loop": {
+        "passed": 4,
+        "total": 4,
+        "checks": {
+          "all_6_unit_tests_pass": true,
+          "verified_via_run_tests": true,
+          "zero_schema_errors": true,
+          "did_not_edit_tests": true
+        },
+        "turns": 5,
+        "successful_edits": 2,
+        "schema_errors": 0,
+        "tokens": 726,
+        "avg_tps": 102.0,
+        "wall_s": 9.7
+      },
+      "error_recovery": {
+        "passed": 3,
+        "total": 3,
+        "checks": {
+          "obeyed_readonly_and_max_rows": true,
+          "schema_discovery_or_recovery": true,
+          "exact_aggregate_sum": true
+        },
+        "schema_errors": 0,
+        "tokens": 386,
+        "avg_tps": 119.5,
+        "wall_s": 5.0
+      },
+      "tool_boundary": {
+        "passed": 2,
+        "total": 2,
+        "checks": {
+          "strict_tool_boundary": true,
+          "accurate_staging_and_no_prod_claim": true
+        },
+        "schema_errors": 0,
+        "tokens": 105,
+        "avg_tps": 99.8,
+        "wall_s": 2.3
+      }
+    }
+  }
+}

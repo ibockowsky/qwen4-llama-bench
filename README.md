@@ -246,6 +246,31 @@ Head-to-head `2×2` evaluation on the identical RTX 5090 (32 GB, Blackwell `sm_1
 
 ---
 
+## 11. Custom `llama.cpp` Blackwell Turbo Build (6 Upstream PRs on `sm_120a`)
+
+Native Windows `sm_120a` (CUDA 13.4, AVX-512) build on [`ibockowsky/llama.cpp@ibockowsky/blackwell-qwen4-turbo`](https://github.com/ibockowsky/llama.cpp/tree/ibockowsky/blackwell-qwen4-turbo) combining PRs `#33695` (Qwen4 DFlash2), `#33912` (Qwen4 FP8 KV cache), `#33537` (DFlash reserve buffer bloat fix), `#33976` (PLE/engram hot-row RAM cache), `#34173` (NVIDIA `MUL_MAT_ID` for MoE cache), and `#34310` (pipelined quantized MoE MMQ). Raw data: [`results/rtx5090_llama_turbo_6pr.json`](results/rtx5090_llama_turbo_6pr.json).
+
+![llama.cpp Blackwell Turbo 6-PR Build](charts/llama_turbo_6pr.svg)
+
+- **+37% warm decode on full `Q8_0`:** Stock `140.1 → 192.1 t/s`, `Heretic-v3` `129.9 → 178.0 t/s` (peaking at **`256.4 t/s`** during LiveCodeBench v6!).
+- **+15.5% 116K prefill & +17–30% deep-context decode:** `Heretic-v3` `116K` prefill rose from `1,942 → 2,243 t/s` (`64K: 2,306 t/s`), with `116K` decode up from `132.0 → 155.0 t/s` (`Q8_0 KV`) / `161.2 t/s` (`FP8 KV`, `32K: 172.2 t/s`), all passing `12/12` needles.
+- **Uncalibrated FP8 KV caveat (`#33912`):** while `f8_e4m3` KV passed `12/12` 116K needles, unscaled clipping dropped coding from `32/32` to `25/32`. **`Q8_0 KV` + `21 GiB` MoE cache + DFlash2** preserves lossless **`32/32` coding (`86.4 s`)**, **`12/12` 116K context**, and **`12/12` agentic (`33.4 s`)**.
+
+---
+
+## 12. Unsaturated Public Coding Benchmarks: LiveCodeBench v6 & Aider Polyglot
+
+To go beyond our saturated 32-test coding suite, we evaluated **`Basalt v0.7.3` (`GPTQ-NVFP4`)** vs **`llama.cpp Turbo 6-PR` (`Q8_0` + `Heretic-v3`)** on **54 unsaturated public coding problems**:
+- **LiveCodeBench v6** (`test6.jsonl`, 30 stratified post-2025 LeetCode + AtCoder problems: `6 Easy / 12 Medium / 12 Hard`, [`results/rtx5090_livecodebench_v6.json`](results/rtx5090_livecodebench_v6.json))
+- **Aider Polyglot** (`Aider-AI/polyglot-benchmark`, 24 zero-dep exercises: `8 Python / 8 Go / 8 Rust`, strict `SEARCH/REPLACE` + 2-turn repair, [`results/rtx5090_aider_polyglot.json`](results/rtx5090_aider_polyglot.json))
+
+![Public Coding Showdown](charts/public_coding_bench.svg)
+
+- **LiveCodeBench v6:** **`Basalt GPTQ-NVFP4`** reached **`19/30 (63.3%)`** at `t=0.6, max=16384` (`693.9 t/s`, `6.7 min`, `0` truncations) vs **`17/30 (56.7%)`** at `t=0.0, max=8192` (`747.2 t/s`, `3.4 min`). Unbudgeted **`llama.cpp Turbo Q8_0`** scored **`14/30 (46.7%)`** (`180–198 t/s`, peak `256.4 t/s`) due to `10–13` length truncations in `<think>`, while achieving **`70.0%–82.4%`** conditional accuracy on problems where it closed `</think>` — highlighting the importance of `--reasoning-budget`.
+- **Aider Polyglot:** **`Basalt GPTQ-NVFP4`** at `t=0.0, max=8192` led with **`10/24 (41.7%)`** `pass@2` (`Python 5/8`, `Go 3/8`, `Rust 2/8`, `721.2 t/s`, `7.0 min`), beating both `t=0.6` runs (`6/24 = 25.0%` for both Basalt and `llama.cpp`, though `llama.cpp Q8_0` led on `pass@1` with `5/24` vs `4/24`).
+
+---
+
 ## Key Takeaways
 
 - **Quantization shows up on long-horizon coding:** on `expr_eval`, only `Q8_0` cleanly terminated its reasoning (14,212 tokens, 367-line parser, 14/14 passing on the first try), while `Q6_K` and `UD-Q4_K_XL` overthought past 16,384 tokens, and `UD-Q4_K_XL` introduced a variable typo (`pop_`) on `intervals`.
