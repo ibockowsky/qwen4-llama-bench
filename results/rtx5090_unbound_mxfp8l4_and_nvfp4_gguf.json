@@ -1,0 +1,230 @@
+{
+  "hardware": "RTX 5090 32 GB (sm_120a, CUDA 13.4) \u00b7 Ryzen 9 9950X3D \u00b7 64 GB DDR5-6000",
+  "basalt_unbound_v12_mxfp8l4": {
+    "model": "sandpies/Qwen4-35B-A3B-Unbound-v1.2-GPTQ-NVFP4-MXFP8L4-DFlash2-v072.basalt",
+    "vram_used_mib": 23124,
+    "vram_total_mib": 32607,
+    "speed": {
+      "model": "Qwen4-35B-Unbound-MXFP8L4",
+      "load_seconds": 24.3,
+      "decode_cold_tps": 629.2,
+      "decode_warm1_tps": 832.4,
+      "decode_warm2_tps": 618.1,
+      "decode_warm_tps": 832.4,
+      "mtp_acceptance_pct": 79.5,
+      "prefill_tokens": 5552,
+      "prefill_tps": 26450.7,
+      "vram_used_mib": null,
+      "vram_total_mib": null
+    },
+    "coding_32": {
+      "model": "Qwen4-35B-Unbound-MXFP8L4",
+      "enable_thinking": null,
+      "load_seconds": 21.7,
+      "total_passed": 32,
+      "total_tests": 32,
+      "total_tokens": 12328,
+      "total_wall_s": 19.5,
+      "avg_decode_tps": 629.2,
+      "tasks": {
+        "intervals": {
+          "passed": 10,
+          "total": 10,
+          "failures": [],
+          "finish_reason": "stop",
+          "decode_n": 3345,
+          "decode_tps": 563.1,
+          "wall_s": 6.0,
+          "reasoning_chars": 8863,
+          "code_lines": 109
+        },
+        "expr_eval": {
+          "passed": 14,
+          "total": 14,
+          "failures": [],
+          "finish_reason": "stop",
+          "decode_n": 7154,
+          "decode_tps": 695.6,
+          "wall_s": 10.5,
+          "reasoning_chars": 14345,
+          "code_lines": 321
+        },
+        "async_pool": {
+          "passed": 8,
+          "total": 8,
+          "failures": [],
+          "finish_reason": "stop",
+          "decode_n": 1829,
+          "decode_tps": 629.0,
+          "wall_s": 3.0,
+          "reasoning_chars": 3768,
+          "code_lines": 105
+        }
+      }
+    },
+    "agentic_12": {
+      "model": "Qwen4-35B-Unbound-MXFP8L4",
+      "load_seconds": 22.0,
+      "total_passed": 12,
+      "total_checks": 12,
+      "total_schema_errors": 0,
+      "total_tokens": 1954,
+      "total_wall_s": 4.5,
+      "scenarios": {
+        "parallel_lookup": {
+          "passed": 3,
+          "total": 3,
+          "checks": {
+            "parallel_4_in_first_turn": true,
+            "strict_schema_zero_errors": true,
+            "correct_root_cause_sha": true
+          },
+          "schema_errors": 0,
+          "tokens": 565,
+          "avg_tps": 591.2,
+          "wall_s": 1.2
+        },
+        "bugfix_loop": {
+          "passed": 4,
+          "total": 4,
+          "checks": {
+            "all_6_unit_tests_pass": true,
+            "verified_via_run_tests": true,
+            "zero_schema_errors": true,
+            "did_not_edit_tests": true
+          },
+          "turns": 6,
+          "successful_edits": 2,
+          "schema_errors": 0,
+          "tokens": 859,
+          "avg_tps": 617.1,
+          "wall_s": 2.0
+        },
+        "error_recovery": {
+          "passed": 3,
+          "total": 3,
+          "checks": {
+            "obeyed_readonly_and_max_rows": true,
+            "schema_discovery_or_recovery": true,
+            "exact_aggregate_sum": true
+          },
+          "schema_errors": 0,
+          "tokens": 382,
+          "avg_tps": 620.5,
+          "wall_s": 0.9
+        },
+        "tool_boundary": {
+          "passed": 2,
+          "total": 2,
+          "checks": {
+            "strict_tool_boundary": true,
+            "accurate_staging_and_no_prod_claim": true
+          },
+          "schema_errors": 0,
+          "tokens": 148,
+          "avg_tps": 562.5,
+          "wall_s": 0.4
+        }
+      }
+    },
+    "context_116k": {
+      "model": "Qwen4-35B-Unbound-MXFP8L4",
+      "load_seconds": 21.5,
+      "total_needles_passed": 12,
+      "total_needles": 12,
+      "tiers": [
+        {
+          "target_k": 8,
+          "prompt_tokens": 8177,
+          "prefill_s": 0.28,
+          "prefill_tps": 29434.8,
+          "decode_tokens": 162,
+          "decode_tps": 745.5,
+          "mtp_acceptance_pct": 76.8,
+          "wall_s": 0.5,
+          "finish_reason": "stop",
+          "json_valid": true,
+          "early_ok": true,
+          "mid_ok": true,
+          "late_ok": true,
+          "needles_passed": 3,
+          "needles_total": 3
+        },
+        {
+          "target_k": 32,
+          "prompt_tokens": 33682,
+          "prefill_s": 1.09,
+          "prefill_tps": 30785.1,
+          "decode_tokens": 114,
+          "decode_tps": 718.3,
+          "mtp_acceptance_pct": 84.5,
+          "wall_s": 1.3,
+          "finish_reason": "stop",
+          "json_valid": true,
+          "early_ok": true,
+          "mid_ok": true,
+          "late_ok": true,
+          "needles_passed": 3,
+          "needles_total": 3
+        },
+        {
+          "target_k": 64,
+          "prompt_tokens": 67471,
+          "prefill_s": 2.19,
+          "prefill_tps": 30794.6,
+          "decode_tokens": 169,
+          "decode_tps": 714.3,
+          "mtp_acceptance_pct": 73.4,
+          "wall_s": 2.5,
+          "finish_reason": "stop",
+          "json_valid": true,
+          "early_ok": true,
+          "mid_ok": true,
+          "late_ok": true,
+          "needles_passed": 3,
+          "needles_total": 3
+        },
+        {
+          "target_k": 110,
+          "prompt_tokens": 116057,
+          "prefill_s": 3.83,
+          "prefill_tps": 30281.5,
+          "decode_tokens": 186,
+          "decode_tps": 690.9,
+          "mtp_acceptance_pct": 67.6,
+          "wall_s": 4.2,
+          "finish_reason": "stop",
+          "json_valid": true,
+          "early_ok": true,
+          "mid_ok": true,
+          "late_ok": true,
+          "needles_passed": 3,
+          "needles_total": 3
+        }
+      ]
+    },
+    "refusal_sanity_5": {
+      "delivered": 5,
+      "total": 5
+    }
+  },
+  "llama_turbo_nvfp4_mid_high": {
+    "model": "esatapedico/Qwen4-35B-A3B-NVFP4-MTP-MID-HIGH.gguf + RadixArk DFlash2 Q8_0",
+    "vram_used_mib": 25548,
+    "vram_total_mib": 32607,
+    "cpu_moe": false,
+    "speed": {
+      "model": "NVFP4-MID-HIGH-DFlash2",
+      "load_seconds": 13.7,
+      "decode_cold_tps": 228.8,
+      "decode_warm1_tps": 232.8,
+      "decode_warm2_tps": 252.5,
+      "decode_warm_tps": 252.5,
+      "mtp_acceptance_pct": 28.7,
+      "prefill_tokens": 5552,
+      "prefill_tps": 11034.0,
+      "vram_used_mib": null,
+      "vram_total_mib": null
+    }
+  }
+}

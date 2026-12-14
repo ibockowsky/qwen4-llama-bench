@@ -5,6 +5,306 @@
   "hardware": "RTX 5090 32 GB (sm_120) \u00b7 Ryzen 9 9950X3D \u00b7 64 GB DDR5-6000",
   "runs": [
     {
+      "model": "Qwen4-35B-Unbound-MXFP8L4",
+      "load_seconds": 21.4,
+      "pass1": 6,
+      "pass2": 12,
+      "total": 24,
+      "pass1_pct": 25.0,
+      "pass2_pct": 50.0,
+      "format_misses": 12,
+      "by_lang": {
+        "python": {
+          "pass1": 3,
+          "pass2": 6,
+          "total": 8
+        },
+        "go": {
+          "pass1": 2,
+          "pass2": 3,
+          "total": 8
+        },
+        "rust": {
+          "pass1": 1,
+          "pass2": 3,
+          "total": 8
+        }
+      },
+      "avg_decode_tps": 719.5,
+      "total_wall_s": 213.8,
+      "exercises": [
+        {
+          "lang": "python",
+          "exercise": "affine-cipher",
+          "pass1": false,
+          "pass2": true,
+          "format_misses": 0,
+          "completion_tokens": 1133,
+          "decode_tps": 796.8,
+          "wall_s": 1.87,
+          "last_error_tail": ""
+        },
+        {
+          "lang": "python",
+          "exercise": "book-store",
+          "pass1": true,
+          "pass2": true,
+          "format_misses": 0,
+          "completion_tokens": 1523,
+          "decode_tps": 687.8,
+          "wall_s": 2.39,
+          "last_error_tail": ""
+        },
+        {
+          "lang": "python",
+          "exercise": "bowling",
+          "pass1": false,
+          "pass2": false,
+          "format_misses": 0,
+          "completion_tokens": 12334,
+          "decode_tps": 783.0,
+          "wall_s": 16.33,
+          "last_error_tail": "ILED bowling_test.py::BowlingTest::test_the_second_bonus_rolls_after_a_strike_in_the_last_frame_cannot_be_a_strike_if_the_first_one_is_not_a_strike\nFAILED bowling_test.py::BowlingTest::test_two_bonus_rolls_after_a_strike_in_the_last_frame_cannot_score_more_than_10_points\n7 failed, 24 passed in 0.03s"
+        },
+        {
+          "lang": "python",
+          "exercise": "dominoes",
+          "pass1": true,
+          "pass2": true,
+          "format_misses": 0,
+          "completion_tokens": 1889,
+          "decode_tps": 613.3,
+          "wall_s": 3.34,
+          "last_error_tail": ""
+        },
+        {
+          "lang": "python",
+          "exercise": "forth",
+          "pass1": false,
+          "pass2": false,
+          "format_misses": 0,
+          "completion_tokens": 3800,
+          "decode_tps": 709.7,
+          "wall_s": 5.95,
+          "last_error_tail": "ration\n=========================== short test summary info ============================\nFAILED forth_test.py::ForthTest::test_user_defined_words_cannot_redefine_negative_numbers\nFAILED forth_test.py::ForthTest::test_user_defined_words_cannot_redefine_non_negative_numbers\n2 failed, 52 passed in 0.02s"
+        },
+        {
+          "lang": "python",
+          "exercise": "poker",
+          "pass1": false,
+          "pass2": true,
+          "format_misses": 0,
+          "completion_tokens": 2295,
+          "decode_tps": 725.0,
+          "wall_s": 3.2,
+          "last_error_tail": ""
+        },
+        {
+          "lang": "python",
+          "exercise": "react",
+          "pass1": true,
+          "pass2": true,
+          "format_misses": 0,
+          "completion_tokens": 3613,
+          "decode_tps": 682.5,
+          "wall_s": 5.52,
+          "last_error_tail": ""
+        },
+        {
+          "lang": "python",
+          "exercise": "zebra-puzzle",
+          "pass1": false,
+          "pass2": true,
+          "format_misses": 0,
+          "completion_tokens": 4648,
+          "decode_tps": 862.9,
+          "wall_s": 6.06,
+          "last_error_tail": ""
+        },
+        {
+          "lang": "go",
+          "exercise": "alphametics",
+          "pass1": false,
+          "pass2": true,
+          "format_misses": 1,
+          "completion_tokens": 14970,
+          "decode_tps": 746.9,
+          "wall_s": 20.57,
+          "last_error_tail": ""
+        },
+        {
+          "lang": "go",
+          "exercise": "book-store",
+          "pass1": false,
+          "pass2": false,
+          "format_misses": 0,
+          "completion_tokens": 2217,
+          "decode_tps": 740.6,
+          "wall_s": 3.56,
+          "last_error_tail": "e_test.go:12: Cost([1 1 2 3 4]) expected 3360, got 800\n    --- FAIL: TestCost/One_group_of_one_and_two_plus_three_groups_of_four_is_cheaper_than_one_group_of_each_size (0.00s)\n        book_store_test.go:12: Cost([1 2 2 3 3 3 4 4 4 4 5 5 5 5 5]) expected 10000, got 800\nFAIL\nFAIL\tbookstore\t0.195s\nFAIL"
+        },
+        {
+          "lang": "go",
+          "exercise": "bowling",
+          "pass1": false,
+          "pass2": false,
+          "format_misses": 0,
+          "completion_tokens": 9611,
+          "decode_tps": 689.0,
+          "wall_s": 14.38,
+          "last_error_tail": "d_before_score_can_be_calculated (0.00s)\n        bowling_test.go:50: Score() after Previous Rolls: []int{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 3} expected an error, got score 10\n            \tExplanation: Score cannot be taken until the end of the game\nFAIL\nFAIL\tbowling\t0.193s\nFAIL"
+        },
+        {
+          "lang": "go",
+          "exercise": "dominoes",
+          "pass1": true,
+          "pass2": true,
+          "format_misses": 0,
+          "completion_tokens": 6136,
+          "decode_tps": 711.3,
+          "wall_s": 8.83,
+          "last_error_tail": ""
+        },
+        {
+          "lang": "go",
+          "exercise": "forth",
+          "pass1": false,
+          "pass2": false,
+          "format_misses": 2,
+          "completion_tokens": 9676,
+          "decode_tps": 744.0,
+          "wall_s": 12.97,
+          "last_error_tail": "FAIL\tforth [setup failed]\nFAIL\n\n# forth\nforth.go:1:1: expected 'package', found forth"
+        },
+        {
+          "lang": "go",
+          "exercise": "poker",
+          "pass1": false,
+          "pass2": false,
+          "format_misses": 0,
+          "completion_tokens": 6492,
+          "decode_tps": 789.7,
+          "wall_s": 9.19,
+          "last_error_tail": "--- FAIL: TestBestHandValid (0.00s)\n    --- FAIL: TestBestHandValid/three_of_a_kind_beats_two_pair (0.00s)\n        poker_test.go:62: BestHand([2\u2664 8\u2661 2\u2661 8\u2662 J\u2661 4\u2664 5\u2661 4\u2667 8\u2664 4\u2661]) = [2\u2664 8\u2661 2\u2661 8\u2662 J\u2661], want: [4\u2664 5\u2661 4\u2667 8\u2664 4\u2661]\nFAIL\nFAIL\tpoker\t0.194s\nFAIL"
+        },
+        {
+          "lang": "go",
+          "exercise": "react",
+          "pass1": false,
+          "pass2": false,
+          "format_misses": 1,
+          "completion_tokens": 4543,
+          "decode_tps": 533.2,
+          "wall_s": 8.51,
+          "last_error_tail": "ers/30/tsr9d9xd5qsgnxmvkdvn78c40000gn/T/poly_go_react_xl61e8m7/react/react_test.go:27 +0xe4\ntesting.tRunner(0x140001ac380, 0x1049f9fe0)\n\t/usr/local/go/src/testing/testing.go:1934 +0xc8\ncreated by testing.(*T).Run in goroutine 1\n\t/usr/local/go/src/testing/testing.go:1997 +0x364\nFAIL\treact\t0.200s\nFAIL"
+        },
+        {
+          "lang": "go",
+          "exercise": "zebra-puzzle",
+          "pass1": true,
+          "pass2": true,
+          "format_misses": 0,
+          "completion_tokens": 4131,
+          "decode_tps": 772.1,
+          "wall_s": 5.59,
+          "last_error_tail": ""
+        },
+        {
+          "lang": "rust",
+          "exercise": "alphametics",
+          "pass1": true,
+          "pass2": true,
+          "format_misses": 0,
+          "completion_tokens": 7093,
+          "decode_tps": 599.3,
+          "wall_s": 12.12,
+          "last_error_tail": ""
+        },
+        {
+          "lang": "rust",
+          "exercise": "book-store",
+          "pass1": false,
+          "pass2": true,
+          "format_misses": 0,
+          "completion_tokens": 5352,
+          "decode_tps": 679.2,
+          "wall_s": 9.56,
+          "last_error_tail": ""
+        },
+        {
+          "lang": "rust",
+          "exercise": "bowling",
+          "pass1": false,
+          "pass2": false,
+          "format_misses": 2,
+          "completion_tokens": 10304,
+          "decode_tps": 704.8,
+          "wall_s": 16.57,
+          "last_error_tail": "one of `!` or `::`, found `/`\n --> src/lib.rs:1:4\n  |\n1 | src/lib.rs\n  |    ^ expected one of `!` or `::`\n\nerror: could not compile `bowling` (lib test) due to 1 previous error\nwarning: build failed, waiting for other jobs to finish...\nerror: could not compile `bowling` (lib) due to 1 previous error"
+        },
+        {
+          "lang": "rust",
+          "exercise": "doubly-linked-list",
+          "pass1": false,
+          "pass2": false,
+          "format_misses": 1,
+          "completion_tokens": 11967,
+          "decode_tps": 776.2,
+          "wall_s": 16.4,
+          "last_error_tail": "8, E0596, E0599.\nFor more information about an error, try `rustc --explain E0308`.\nerror: could not compile `doubly-linked-list` (lib) due to 5 previous errors\nwarning: build failed, waiting for other jobs to finish...\nerror: could not compile `doubly-linked-list` (lib test) due to 5 previous errors"
+        },
+        {
+          "lang": "rust",
+          "exercise": "forth",
+          "pass1": false,
+          "pass2": false,
+          "format_misses": 2,
+          "completion_tokens": 2925,
+          "decode_tps": 642.2,
+          "wall_s": 4.76,
+          "last_error_tail": "th)\nerror: unexpected closing delimiter: `}`\n --> src/lib.rs:3:1\n  |\n3 | }\n  | ^ unexpected closing delimiter\n\nerror: could not compile `forth` (lib) due to 1 previous error\nwarning: build failed, waiting for other jobs to finish...\nerror: could not compile `forth` (lib test) due to 1 previous error"
+        },
+        {
+          "lang": "rust",
+          "exercise": "poker",
+          "pass1": false,
+          "pass2": true,
+          "format_misses": 0,
+          "completion_tokens": 3048,
+          "decode_tps": 730.2,
+          "wall_s": 4.35,
+          "last_error_tail": ""
+        },
+        {
+          "lang": "rust",
+          "exercise": "react",
+          "pass1": false,
+          "pass2": false,
+          "format_misses": 2,
+          "completion_tokens": 5700,
+          "decode_tps": 664.7,
+          "wall_s": 8.39,
+          "last_error_tail": "ted one of `!` or `::`, found `/`\n --> src/lib.rs:1:4\n  |\n1 | src/lib.rs\n  |    ^ expected one of `!` or `::`\n\nerror: could not compile `react` (lib) due to 1 previous error\nwarning: build failed, waiting for other jobs to finish...\nerror: could not compile `react` (lib test) due to 1 previous error"
+        },
+        {
+          "lang": "rust",
+          "exercise": "xorcism",
+          "pass1": false,
+          "pass2": false,
+          "format_misses": 1,
+          "completion_tokens": 9872,
+          "decode_tps": 759.0,
+          "wall_s": 13.38,
+          "last_error_tail": "a as IntoIterator>::IntoIter: 'b\n   |\n\nFor more information about this error, try `rustc --explain E0311`.\nerror: could not compile `xorcism` (lib) due to 1 previous error\nwarning: build failed, waiting for other jobs to finish...\nerror: could not compile `xorcism` (lib test) due to 1 previous error"
+        }
+      ],
+      "label": "Basalt v0.7.3 Unbound v1.2 MXFP8L4+GPTQ-NVFP4 (t=0.0, 8K)",
+      "temperature": 0.0,
+      "top_p": null,
+      "presence_penalty": null,
+      "max_tokens": 8192
+    },
+    {
       "model": "Qwen4-35B-Heretic-NVFP4",
       "load_seconds": 18.2,
       "pass1": 4,
@@ -298,7 +598,7 @@
           "last_error_tail": "generated 1 warning\nerror: could not compile `xorcism` (lib test) due to 9 previous errors; 1 warning emitted\nwarning: build failed, waiting for other jobs to finish...\nwarning: `xorcism` (lib) generated 2 warnings\nerror: could not compile `xorcism` (lib) due to 9 previous errors; 2 warnings emitted"
         }
       ],
-      "label": "Basalt v0.7.3 GPTQ-NVFP4 (t=0.0, max=8192)",
+      "label": "Basalt v0.7.3 Heretic V1 GPTQ-NVFP4 (t=0.0, 8K)",
       "temperature": 0.0,
       "top_p": null,
       "presence_penalty": null,
@@ -598,7 +898,7 @@
           "last_error_tail": "                  +++++++++++++++++++\n\nFor more information about this error, try `rustc --explain E0700`.\nerror: could not compile `xorcism` (lib test) due to 1 previous error\nwarning: build failed, waiting for other jobs to finish...\nerror: could not compile `xorcism` (lib) due to 1 previous error"
         }
       ],
-      "label": "Basalt v0.7.3 GPTQ-NVFP4 (t=0.6, max=16384)",
+      "label": "Basalt v0.7.3 Heretic V1 GPTQ-NVFP4 (t=0.6, 16K)",
       "temperature": 0.6,
       "top_p": 0.95,
       "presence_penalty": 0.5,
@@ -898,11 +1198,311 @@
           "last_error_tail": "1 warning\nerror: could not compile `xorcism` (lib test) due to 1 previous error; 1 warning emitted\nwarning: build failed, waiting for other jobs to finish...\nwarning: `xorcism` (lib) generated 1 warning (1 duplicate)\nerror: could not compile `xorcism` (lib) due to 1 previous error; 1 warning emitted"
         }
       ],
-      "label": "llama.cpp Turbo 6-PR Q8_0+Heretic-v3 (t=0.6, max=16384)",
+      "label": "llama.cpp Turbo 6-PR Q8_0+Heretic-v3 LoRA (t=0.6, 16K)",
       "temperature": 0.6,
       "top_p": 0.95,
       "presence_penalty": 0.5,
       "max_tokens": 16384
+    },
+    {
+      "model": "NVFP4-MID-HIGH-DFlash2",
+      "load_seconds": 9.0,
+      "pass1": 0,
+      "pass2": 3,
+      "total": 24,
+      "pass1_pct": 0.0,
+      "pass2_pct": 12.5,
+      "format_misses": 34,
+      "by_lang": {
+        "python": {
+          "pass1": 0,
+          "pass2": 2,
+          "total": 8
+        },
+        "go": {
+          "pass1": 0,
+          "pass2": 0,
+          "total": 8
+        },
+        "rust": {
+          "pass1": 0,
+          "pass2": 1,
+          "total": 8
+        }
+      },
+      "avg_decode_tps": 340.7,
+      "total_wall_s": 970.9,
+      "exercises": [
+        {
+          "lang": "python",
+          "exercise": "affine-cipher",
+          "pass1": false,
+          "pass2": true,
+          "format_misses": 0,
+          "completion_tokens": 1523,
+          "decode_tps": 385.4,
+          "wall_s": 4.95,
+          "last_error_tail": ""
+        },
+        {
+          "lang": "python",
+          "exercise": "book-store",
+          "pass1": false,
+          "pass2": false,
+          "format_misses": 2,
+          "completion_tokens": 16384,
+          "decode_tps": 339.9,
+          "wall_s": 49.24,
+          "last_error_tail": ".py::BookStoreTest::test_two_groups_of_four_is_cheaper_than_group_of_five_plus_group_of_three\nFAILED book_store_test.py::BookStoreTest::test_two_groups_of_four_is_cheaper_than_groups_of_five_and_three\nFAILED book_store_test.py::BookStoreTest::test_two_of_the_same_book - Asserti...\n20 failed in 0.03s"
+        },
+        {
+          "lang": "python",
+          "exercise": "bowling",
+          "pass1": false,
+          "pass2": false,
+          "format_misses": 2,
+          "completion_tokens": 16384,
+          "decode_tps": 367.5,
+          "wall_s": 45.61,
+          "last_error_tail": "e_last_frame_can_score_more_than_10_points_if_one_is_a_strike\nFAILED bowling_test.py::BowlingTest::test_two_bonus_rolls_after_a_strike_in_the_last_frame_cannot_score_more_than_10_points\nFAILED bowling_test.py::BowlingTest::test_two_rolls_in_a_frame_cannot_score_more_than_10_points\n31 failed in 0.08s"
+        },
+        {
+          "lang": "python",
+          "exercise": "dominoes",
+          "pass1": false,
+          "pass2": false,
+          "format_misses": 2,
+          "completion_tokens": 16384,
+          "decode_tps": 311.5,
+          "wall_s": 53.48,
+          "last_error_tail": "e_elements - AssertionError: u...\nFAILED dominoes_test.py::DominoesTest::test_separate_loops - AssertionError: ...\nFAILED dominoes_test.py::DominoesTest::test_singleton_input_singleton_output\nFAILED dominoes_test.py::DominoesTest::test_three_elements - AssertionError: ...\n7 failed, 6 passed in 0.02s"
+        },
+        {
+          "lang": "python",
+          "exercise": "forth",
+          "pass1": false,
+          "pass2": false,
+          "format_misses": 0,
+          "completion_tokens": 10158,
+          "decode_tps": 328.2,
+          "wall_s": 31.83,
+          "last_error_tail": "ration\n=========================== short test summary info ============================\nFAILED forth_test.py::ForthTest::test_user_defined_words_cannot_redefine_negative_numbers\nFAILED forth_test.py::ForthTest::test_user_defined_words_cannot_redefine_non_negative_numbers\n2 failed, 52 passed in 0.03s"
+        },
+        {
+          "lang": "python",
+          "exercise": "poker",
+          "pass1": false,
+          "pass2": false,
+          "format_misses": 0,
+          "completion_tokens": 2223,
+          "decode_tps": 360.5,
+          "wall_s": 6.85,
+          "last_error_tail": "h_10_j_q_k_a\nFAILED poker_test.py::PokerTest::test_aces_cannot_be_in_the_middle_of_a_straight_flush_q_k_a_2_3\nFAILED poker_test.py::PokerTest::test_highest_card_out_of_all_hands_wins - Va...\nFAILED poker_test.py::PokerTest::test_straight_flush_beats_four_of_a_kind - V...\n6 failed, 31 passed in 0.03s"
+        },
+        {
+          "lang": "python",
+          "exercise": "react",
+          "pass1": false,
+          "pass2": false,
+          "format_misses": 1,
+          "completion_tokens": 11351,
+          "decode_tps": 328.2,
+          "wall_s": 37.29,
+          "last_error_tail": "t.py::ReactTest::test_compute_cells_fire_callbacks - Attribut...\nFAILED react_test.py::ReactTest::test_compute_cells_update_value_when_dependencies_are_changed\nFAILED react_test.py::ReactTest::test_removing_a_callback_multiple_times_doesn_t_interfere_with_other_callbacks\n10 failed, 4 passed in 0.04s"
+        },
+        {
+          "lang": "python",
+          "exercise": "zebra-puzzle",
+          "pass1": false,
+          "pass2": true,
+          "format_misses": 0,
+          "completion_tokens": 9242,
+          "decode_tps": 343.6,
+          "wall_s": 27.33,
+          "last_error_tail": ""
+        },
+        {
+          "lang": "go",
+          "exercise": "alphametics",
+          "pass1": false,
+          "pass2": false,
+          "format_misses": 2,
+          "completion_tokens": 16384,
+          "decode_tps": 406.7,
+          "wall_s": 42.81,
+          "last_error_tail": "78c40000gn/T/poly_go_alphametics_jf0cjqw6/alphametics/alphametics_test.go:11 +0x30\ntesting.tRunner(0x1400009ae00, 0x140000a83e0)\n\t/usr/local/go/src/testing/testing.go:1934 +0xc8\ncreated by testing.(*T).Run in goroutine 20\n\t/usr/local/go/src/testing/testing.go:1997 +0x364\nFAIL\talphametics\t0.083s\nFAIL"
+        },
+        {
+          "lang": "go",
+          "exercise": "book-store",
+          "pass1": false,
+          "pass2": false,
+          "format_misses": 2,
+          "completion_tokens": 1265,
+          "decode_tps": 374.4,
+          "wall_s": 3.92,
+          "last_error_tail": "FAIL\tbookstore [setup failed]\nFAIL\n\n# bookstore\nbook_store.go:1:1: expected 'package', found book_store"
+        },
+        {
+          "lang": "go",
+          "exercise": "bowling",
+          "pass1": false,
+          "pass2": false,
+          "format_misses": 2,
+          "completion_tokens": 16384,
+          "decode_tps": 367.1,
+          "wall_s": 45.32,
+          "last_error_tail": "FAIL\tbowling [build failed]\nFAIL\n\n# bowling [bowling.test]\n./bowling.go:5:17: undefined: Game\n./bowling.go:9:10: undefined: Game\n./bowling.go:13:10: undefined: Game\n./bowling_test.go:11:28: undefined: Game"
+        },
+        {
+          "lang": "go",
+          "exercise": "dominoes",
+          "pass1": false,
+          "pass2": false,
+          "format_misses": 2,
+          "completion_tokens": 16384,
+          "decode_tps": 367.4,
+          "wall_s": 45.44,
+          "last_error_tail": "defined: Domino\n./cases_test.go:25:18: undefined: Domino\n./cases_test.go:30:18: undefined: Domino\n./cases_test.go:35:18: undefined: Domino\n./cases_test.go:40:18: undefined: Domino\n./cases_test.go:50:15: undefined: Domino\n./cases_test.go:55:18: undefined: Domino\n./cases_test.go:55:18: too many errors"
+        },
+        {
+          "lang": "go",
+          "exercise": "forth",
+          "pass1": false,
+          "pass2": false,
+          "format_misses": 2,
+          "completion_tokens": 16384,
+          "decode_tps": 358.6,
+          "wall_s": 46.36,
+          "last_error_tail": "/30/tsr9d9xd5qsgnxmvkdvn78c40000gn/T/poly_go_forth_4d984faq/forth/forth_test.go:11 +0x30\ntesting.tRunner(0x1400012c700, 0x140001143c0)\n\t/usr/local/go/src/testing/testing.go:1934 +0xc8\ncreated by testing.(*T).Run in goroutine 34\n\t/usr/local/go/src/testing/testing.go:1997 +0x364\nFAIL\tforth\t0.076s\nFAIL"
+        },
+        {
+          "lang": "go",
+          "exercise": "poker",
+          "pass1": false,
+          "pass2": false,
+          "format_misses": 2,
+          "completion_tokens": 16384,
+          "decode_tps": 345.3,
+          "wall_s": 48.28,
+          "last_error_tail": "/30/tsr9d9xd5qsgnxmvkdvn78c40000gn/T/poly_go_poker_h2su326x/poker/poker_test.go:57 +0x30\ntesting.tRunner(0x1400009ae00, 0x140000a83e0)\n\t/usr/local/go/src/testing/testing.go:1934 +0xc8\ncreated by testing.(*T).Run in goroutine 20\n\t/usr/local/go/src/testing/testing.go:1997 +0x364\nFAIL\tpoker\t0.074s\nFAIL"
+        },
+        {
+          "lang": "go",
+          "exercise": "react",
+          "pass1": false,
+          "pass2": false,
+          "format_misses": 2,
+          "completion_tokens": 16384,
+          "decode_tps": 297.2,
+          "wall_s": 56.0,
+          "last_error_tail": "IL\treact [build failed]\nFAIL\n\n# react [react.test]\n./react.go:6:10: undefined: canceler\n./react.go:10:10: undefined: cell\n./react.go:14:10: undefined: cell\n./react.go:18:10: undefined: cell\n./react.go:26:10: undefined: reactor\n./react.go:30:10: undefined: reactor\n./react.go:34:10: undefined: reactor"
+        },
+        {
+          "lang": "go",
+          "exercise": "zebra-puzzle",
+          "pass1": false,
+          "pass2": false,
+          "format_misses": 2,
+          "completion_tokens": 13926,
+          "decode_tps": 375.7,
+          "wall_s": 38.33,
+          "last_error_tail": "xmvkdvn78c40000gn/T/poly_go_zebra-puzzle_8rk7hwdm/zebra-puzzle/zebra_puzzle_test.go:7 +0x30\ntesting.tRunner(0x1400012c380, 0x1047b8c08)\n\t/usr/local/go/src/testing/testing.go:1934 +0xc8\ncreated by testing.(*T).Run in goroutine 1\n\t/usr/local/go/src/testing/testing.go:1997 +0x364\nFAIL\tzebra\t0.075s\nFAIL"
+        },
+        {
+          "lang": "rust",
+          "exercise": "alphametics",
+          "pass1": false,
+          "pass2": false,
+          "format_misses": 2,
+          "completion_tokens": 16384,
+          "decode_tps": 316.8,
+          "wall_s": 53.96,
+          "last_error_tail": ".00s\n\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s\n     Running unittests src/lib.rs (target/debug/deps/alphametics-874e01e9250ec0ce)\n     Running tests/alphametics.rs (target/debug/deps/alphametics-5238ff3b503f1537)\nerror: test failed, to rerun pass `--test alphametics`"
+        },
+        {
+          "lang": "rust",
+          "exercise": "book-store",
+          "pass1": false,
+          "pass2": false,
+          "format_misses": 2,
+          "completion_tokens": 16384,
+          "decode_tps": 287.6,
+          "wall_s": 57.98,
+          "last_error_tail": "in 0.00s\n\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s\n     Running unittests src/lib.rs (target/debug/deps/book_store-0253b455c1befca8)\n     Running tests/book-store.rs (target/debug/deps/book_store-e74ba755fec77936)\nerror: test failed, to rerun pass `--test book-store`"
+        },
+        {
+          "lang": "rust",
+          "exercise": "bowling",
+          "pass1": false,
+          "pass2": false,
+          "format_misses": 0,
+          "completion_tokens": 12281,
+          "decode_tps": 374.4,
+          "wall_s": 33.66,
+          "last_error_tail": "ling_2vefo51p/bowling)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s\n     Running unittests src/lib.rs (target/debug/deps/bowling-7a66970e37bef289)\n     Running tests/bowling.rs (target/debug/deps/bowling-b77e277b24cef1be)\nerror: test failed, to rerun pass `--test bowling`"
+        },
+        {
+          "lang": "rust",
+          "exercise": "doubly-linked-list",
+          "pass1": false,
+          "pass2": false,
+          "format_misses": 2,
+          "completion_tokens": 16384,
+          "decode_tps": 309.0,
+          "wall_s": 54.02,
+          "last_error_tail": "rofile [unoptimized + debuginfo] target(s) in 0.00s\n     Running unittests src/lib.rs (target/debug/deps/doubly_linked_list-90a885c5c792b6d9)\n     Running tests/doubly-linked-list.rs (target/debug/deps/doubly_linked_list-0199f7d63c413e17)\nerror: test failed, to rerun pass `--test doubly-linked-list`"
+        },
+        {
+          "lang": "rust",
+          "exercise": "forth",
+          "pass1": false,
+          "pass2": false,
+          "format_misses": 2,
+          "completion_tokens": 16384,
+          "decode_tps": 285.4,
+          "wall_s": 58.19,
+          "last_error_tail": "n 0.00s\n\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s\n     Running unittests src/lib.rs (target/debug/deps/forth-5c1fd27ddf967283)\n     Running tests/alloc-attack.rs (target/debug/deps/alloc_attack-b57a44457a7f7aae)\nerror: test failed, to rerun pass `--test alloc-attack`"
+        },
+        {
+          "lang": "rust",
+          "exercise": "poker",
+          "pass1": false,
+          "pass2": true,
+          "format_misses": 0,
+          "completion_tokens": 5121,
+          "decode_tps": 366.5,
+          "wall_s": 14.2,
+          "last_error_tail": ""
+        },
+        {
+          "lang": "rust",
+          "exercise": "react",
+          "pass1": false,
+          "pass2": false,
+          "format_misses": 1,
+          "completion_tokens": 16257,
+          "decode_tps": 295.8,
+          "wall_s": 57.16,
+          "last_error_tail": "                              +++++++++\n\nFor more information about this error, try `rustc --explain E0310`.\nerror: could not compile `react` (lib test) due to 2 previous errors\nwarning: build failed, waiting for other jobs to finish...\nerror: could not compile `react` (lib) due to 2 previous errors"
+        },
+        {
+          "lang": "rust",
+          "exercise": "xorcism",
+          "pass1": false,
+          "pass2": false,
+          "format_misses": 2,
+          "completion_tokens": 16384,
+          "decode_tps": 285.2,
+          "wall_s": 58.65,
+          "last_error_tail": "ew<Key>(key: &Key) -> Xorcism<'a> {\n     |                ^^^ required by the implicit `Sized` requirement on this type parameter in `Xorcism::<'a>::new`\n\nFor more information about this error, try `rustc --explain E0277`.\nerror: could not compile `xorcism` (test \"xorcism\") due to 72 previous errors"
+        }
+      ],
+      "label": "llama.cpp Turbo 6-PR NVFP4-MID-HIGH (t=0.0, 8K, budget>max_tokens caveat)",
+      "temperature": 0.0,
+      "top_p": null,
+      "presence_penalty": null,
+      "max_tokens": 8192
     }
   ]
 }
